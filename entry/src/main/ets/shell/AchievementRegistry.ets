@@ -10,6 +10,7 @@ import {
 // An independent medal per game, grouped by the same sections as the lobby.
 const POCKET_MEDALS: string[][] = [
   ['miniSudoku', '四季数独', '推理', '四季有序'],
+  ['threadArt', '像素织画', '推理', '织锦巧手'],
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((row: string[]) => row[0]);
 function collectionGroups(): AchievementGroupDefinition[] {
