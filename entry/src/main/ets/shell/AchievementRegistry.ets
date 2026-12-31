@@ -78,6 +78,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('chickGolf', '鸡仔高尔夫', '果岭开张', '精准小鸟', '三杆以内完成一洞。'),
   award('cushionKart', '鸡仔飞车', '第一圈', '领跑车手', '在一场比赛中拿到前两名。'),
   award('bubblePath', '鸡仔平衡大冒险', '云上初行', '平衡高手', '一次都不掉落就到达终点。'),
+  award('lensGarden', '鸡仔的视角魔法', '借景生桥', '换个角度', '四次调整以内连通一座岛。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 

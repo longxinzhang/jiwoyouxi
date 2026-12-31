@@ -9,6 +9,7 @@ export const STUDIO_MODULES: GameModule[] = [
   pocketModule('chickGolf', '鸡仔高尔夫', '3D', '迷你果岭', '拖动瞄准，借木边反弹，挑战九座果岭'),
   pocketModule('cushionKart', '鸡仔飞车', '3D', '坐垫竞速', '驾驶坐垫赛车，漂移过弯、收集闪电并冲线'),
   pocketModule('bubblePath', '鸡仔平衡大冒险', '3D', '平衡闯关', '控制透明球沿空中木道收星，越过机关'),
+  pocketModule('lensGarden', '鸡仔的视角魔法', '3D', '空间解谜', '旋转微缩世界，对齐分离的平台找到回家路'),
 ];
 
 export function isStudioGame(id: string): boolean {

@@ -131,3 +131,28 @@ saved.touch(.24,.12,.24,0,1);run(saved,2);
 assert.equal(saved.s.state[5],2);
 assert.equal(saved.s.state[1],saved.mid);
 console.log('Bubble: all 10 trails, collectible stars, checkpoint recovery and falls passed');
+for(let l=1;l<=12;l++){
+  const g=create('lensGarden',l);
+  for(const [i,code] of g.route.entries()){
+    assert.equal(g.s.selected,i);
+    let valid=0;
+    for(let j=0;j<16;j++){
+      if(g.bridge.distance(j%8*Math.PI*.25,Math.atan(j<8?.47:1.06))<.04)valid++;
+    }
+    assert.equal(valid,1);
+    if(!g.connected){g.action(2);assert.equal(g.s.phase,0);g.action(3);assert(g.s.note);}
+    for(let k=0;k<7&&!g.connected;k++){
+      const diff=((code-g.s.state[0])%8+8)%8;
+      if(diff!==0)g.action(diff<=4?4:0);
+      else g.action(1);
+      run(g,1);
+    }
+    assert(g.connected);
+    g.action(2);run(g,.4);scene(g);
+    const snap=g.save();assert(g.restore(snap));
+    run(g,2);
+  }
+  assert.equal(g.s.end,1);
+  assert.equal(g.s.master,g.s.moves<=4);
+}
+console.log('Lens: unique projection for all 36 bridges and 12 complete walks passed');

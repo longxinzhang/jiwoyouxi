@@ -25,6 +25,8 @@ void main() {
   vec3 inv=max(vec3(dot(rot[0],rot[0]),dot(rot[1],rot[1]),dot(rot[2],rot[2])),vec3(.0000001));
   normal=normalize(rot*(aNormal/inv));
   gl_Position=viewProj*p;
+  // The alignment handles are part of the puzzle UI even when a tower occludes a pier.
+  if(paint.a==9.)gl_Position.z=-.97*gl_Position.w;
 })shader";
 constexpr char frag[]=R"shader(#version 300 es
 precision highp float;
@@ -75,6 +77,7 @@ void main(){
   lit+=vec3(.12,.13,.16)*edge+vec3(.035,.025,.018);
   lit*=1.-night*.17;
   if(style==3)lit=c*1.13;
+  if(style==9)lit=c*(.76+.42*abs(dot(V,N)));
   if(style==8)lit=mix(c,sky,smoothstep(-.1,.6,local.y));
   float f=smoothstep(25.,75.,length(eye-position));
   pixel=vec4(mix(lit,sky,f),1.);
