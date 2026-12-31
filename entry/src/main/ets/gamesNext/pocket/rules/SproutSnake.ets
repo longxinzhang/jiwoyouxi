@@ -17,6 +17,7 @@ export class SproutSnake extends Play {
     this.s.note='先点一个方向出发。';
   }
   buttons():string[]{return ['← 左','↑ 上','↓ 下','→ 右'];}
+  activeKey():number {return [-1,-11,11,1].indexOf(this.s.selected);}
   status():string{return '吃豆  '+this.s.steps+' / 10';}
   tap(i:number):void {
     const s=this.s;
@@ -48,12 +49,14 @@ export class SproutSnake extends Play {
   }
   draw():void {
     const s=this.s;
-    this.part(0,9,9,342,342,'','',4);
-    for(let i=0;i<121;i++){
-      const n=s.path.indexOf(i);
-      if(n<0 && i!==s.values[0])continue;
-      this.part(i,10+i%11*31,10+Math.floor(i/11)*31,30,30,'',
-        n===0?'frog':i===s.values[0]?'bud':'',n>0?n%2?12:9:0);
+    this.part(-1,9,9,342,342,'','+snakeField',4);
+    const bean=s.values[0];
+    this.part(-1,10+bean%11*31,10+Math.floor(bean/11)*31,30,30,'','+bean');
+    for(let k=s.path.length-1;k>=0;k--){
+      const i=s.path[k];
+      const angle=s.tool===1?0:s.tool===11?90:s.tool===-1?180:270;
+      this.part(i,9+i%11*31,9+Math.floor(i/11)*31,32,32,'',
+        k===0?'+snakeFace':'+snakeScale',0,18,k===0?angle:0);
     }
   }
 }
