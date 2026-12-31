@@ -19,6 +19,8 @@ export class Soundtrack {
   private generation: number = 0;
 
   async init(ctx:common.Context,id:string):Promise<void> {
+    if(!canIUse('SystemCapability.Multimedia.Media.SoundPool') ||
+      !canIUse('SystemCapability.Multimedia.Audio.Core'))return;
     this.ctx=ctx;
     this.effects.init(ctx,PREFIX,['tap','hit','star','splash','bounce','boost','win','miss']);
     try {
@@ -36,6 +38,7 @@ export class Soundtrack {
   }
 
   private async ensure():Promise<void>{
+    if(!canIUse('SystemCapability.Multimedia.Audio.Renderer'))return;
     const pool=this.music;
     if(!pool || this.busy || this.disposed || !this.wanted || this.stream>=0 ||
       this.loopId<0 || this.decoded!==this.loopId)return;

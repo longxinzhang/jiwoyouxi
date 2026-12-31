@@ -14,7 +14,7 @@ def read(fmt):
     n, = struct.unpack("<I",stream.read(4))
     return list(struct.iter_unpack("<"+fmt,stream.read(n*struct.calcsize("<"+fmt))))
 meshes = [(read("6f"),read("H")) for _ in range(12)]
-poses = [[read("20f") for _ in range(12)] for _ in range(7)]
+poses = [[read("20f") for _ in range(12)] for _ in range(8)]
 assert stream.read()==b''
 data=bytearray()
 g=dict(asset=dict(version='2.0',generator='Chicken Coop / Yard3D'),scene=0,scenes=[],nodes=[],meshes=[],
@@ -46,7 +46,7 @@ for k,(vs,idx) in enumerate(meshes):
     geometry[k]=(dict(POSITION=access([v[:3] for v in vs],'VEC3'),NORMAL=access([v[3:] for v in vs],'VEC3'),
                       TEXCOORD_0=access([(2.65*v[0]+v[2]*.18,2.65*v[1]+v[0]*.2) for v in vs],'VEC2')),
                  access(idx,'SCALAR','H'))
-labels=['Thinking','Putting','Driver','Balance','Walking','Serving','Celebrating']
+labels=['Thinking','Putting','Driver','Balance','Walking','Serving','Celebrating','Cooking']
 for pose,groups in enumerate(poses):
     children=[]
     for k,parts in enumerate(groups):

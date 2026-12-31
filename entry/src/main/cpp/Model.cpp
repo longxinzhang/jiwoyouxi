@@ -78,6 +78,10 @@ struct Rig {
             case 3: elbow={.552f*f,.53f+f*swing*.1f,0};hand={.774f*f,.553f+f*swing*.22f,.138f};break;
             case 4: elbow.z=.04f-.15f*swing*f;hand.z=.127f-.28f*swing*f;break;
             case 5: elbow={.427f*f,.345f,.113f};hand={.305f*f,.46f+.125f*swing,.443f};break;
+            case 7:
+                elbow={.437f*f,.357f,.17f};
+                hand=f<0?V{-.41f,.35f+.09f*swing,.51f}:V{.402f,.26f,.313f};
+                break;
             case 6: elbow={.47f*f,.79f,.10f};hand={.58f*f,1.023f+.07f*swing,.285f};break;
         }
         bone(t,upper,elbow,.127f,top,CHECK);
@@ -107,7 +111,7 @@ struct Rig {
         for(float y:{.10f,.29f,.47f})w.unit(PEBBLE,t,{.024f,y,.268f-y*.07f},{.016f,.016f,.014f},0xFCD4A4);
         for(float f:{-1.f,1.f})arm(t,f);
         M head=t*at({0,1.16f+.006f*sinf(time*2.1f),.015f})*euler(.045f*sinf(time*1.4f),
-            pose==1?.33f:pose==5?.24f:pose==6?-.14f:.03f,pose==0?-.066f:pose==3?-.08f*swing:.0f);
+            pose==1?.33f:pose==7?-.103f:pose==5?.24f:pose==6?-.14f:.03f,pose==0?-.066f:pose==3?-.08f*swing:.0f);
         face(head);
         if(pose==1){
             V grip={.21f*swing,.21f+.13f*swing*swing,.55f};
@@ -118,6 +122,16 @@ struct Rig {
         if(pose==2){
             w.unit(BOX,t,{0,.363f,.503f},{.248f,.085f,.092f},0x174D54,MATTE,rz(-.32f*swing));
             w.unit(BOX,t,{0,.365f,.581f},{.19f,.049f,.019f},0x8CF0D6,GLOW);
+        }
+        if(pose==7) {
+            w.unit(CYL,head,{0,.506f,0},{.362f,.143f,.33f},ivory);
+            for(int k=-1;k<=1;k++)
+                w.unit(BALL,head,{k*.212f,.664f,.012f},{.236f,.207f-.035f*std::abs(k),.317f},ivory);
+            w.unit(CYL,head,{0,.435f,0},{.365f,.035f,.342f},collar);
+            V handle={-.41f,.35f+.09f*swing,.51f};
+            V tip={-.91f,.306f+.086f*swing,1.274f};
+            bone(t,handle,tip,.042f,0x845337);
+            w.unit(BOX,t,tip,{.124f,.036f,.184f},0xBAC5BD,MATTE,ry(-.58f)*rx(-.14f*swing));
         }
         if(pose==5) {
             w.unit(CYL,t,{0,.504f+.125f*swing,.59f},{.385f,.032f,.32f},0xE0AD59);

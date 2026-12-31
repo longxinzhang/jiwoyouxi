@@ -31,6 +31,8 @@ export abstract class Studio {
   cue:string='';
   landscape:boolean=false;
   active():boolean {return this.s.phase>0&&!this.s.end;}
+  ribbon():string {return '';}
+  meterColor():string {return '#FFCF5D';}
   meter():number {return -1;}
   idle(_dt:number):void {}
   step(_dt:number):void {}

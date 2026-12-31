@@ -59,6 +59,8 @@ export struct StudioPage {
   @State level:number=1;
   @State status:string='';
   @State meter:number=-1;
+  @State meterColor:string='#FFCF5D';
+  @State ribbon:string='';
   @State note:string='';
   @State keys:string[]=[];
   @State pose:number=0;
@@ -67,7 +69,7 @@ export struct StudioPage {
   @State graphicsError:boolean=false;
   @State private previous:string='play';
   private keyShape:string='';
-  private poses:string[]=['思考','挥杆','驾驶','平衡','走路','上菜','庆祝'];
+  private poses:string[]=['思考','挥杆','驾驶','平衡','走路','上菜','庆祝','掌勺'];
 
   aboutToAppear():void {
     this.game=makeStudio(this.gameId);
@@ -190,6 +192,9 @@ export struct StudioPage {
     const stat=this.game.status();
     const percent=Math.min(100,Math.round(100*this.game.meter()));
     if(this.meter!==percent)this.meter=percent;
+    const color=this.game.meterColor(),ribbon=this.game.ribbon();
+    if(this.meterColor!==color)this.meterColor=color;
+    if(this.ribbon!==ribbon)this.ribbon=ribbon;
     const note=this.game.s.note||this.game.help.split('。')[0];
     const labels=this.game.labels();
     if(stat!==this.status)this.status=stat;
@@ -285,9 +290,9 @@ export struct StudioPage {
   }
   private handleAction(i:number):void {
     if(this.page==='model'){
-      if(i===0)this.pose=(this.pose+6)%7;
+      if(i===0)this.pose=(this.pose+this.poses.length-1)%this.poses.length;
       if(i===1)this.modelAngle+=Math.PI*.5;
-      if(i===2)this.pose=(this.pose+1)%7;
+      if(i===2)this.pose=(this.pose+1)%this.poses.length;
       this.draw();return;
     }
     if(this.page!=='play')return;
@@ -398,9 +403,15 @@ export struct StudioPage {
           .fontSize(12).fontWeight(FontWeight.Medium).fontColor('#FFF5D4')
           .padding({left:11,right:11,top:6,bottom:6}).borderRadius(15).backgroundColor('#B128403A')
       }.position({x:11,y:11}).visibility(this.page==='model'?Visibility.Hidden:Visibility.Visible)
+      if(this.page!=='model' && this.ribbon){
+        Text(this.ribbon).fontWeight(FontWeight.Medium).maxLines(1).minFontSize(11).maxFontSize(16)
+          .padding({left:12,right:12,top:7,bottom:7}).borderRadius(14).fontColor('#FFF8E0')
+          .backgroundColor('#DF263D39').position({x:'7%',y:this.layout.view.height-63})
+          .width('86%').textAlign(TextAlign.Center)
+      }
       if(this.page!=='model' && this.meter>=0){
         Progress({value:this.meter,total:100,type:ProgressType.Linear})
-          .style({strokeWidth:6}).width('78%').color('#FFCF5D').backgroundColor('#82304038')
+          .style({strokeWidth:6}).width('78%').color(this.meterColor).backgroundColor('#82304038')
           .position({x:'11%',y:this.layout.view.height-15})
       }
       Row().width('100%').height('100%').backgroundColor(Color.Transparent)

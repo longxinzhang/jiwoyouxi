@@ -42,7 +42,7 @@ export class Lens extends Studio {
   private get connected():boolean {return this.bridge.distance(this.yaw,this.pitch)<.04;}
   private touched:boolean=false;
   prepare():void {
-    this.s.state=[this.stage===0?-1:0,0,0,Math.atan(.47),0,0,0];
+    this.s.state=[0,0,0,Math.atan(.47),0,0,0];
     this.s.note='转动画面，让两座桥头的金环重合。';
     this.touched=false;
   }

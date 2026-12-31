@@ -17,7 +17,7 @@ int main() {
         for(auto v:m.vertices)assert(std::isfinite(v.n.length())&&v.n.length()>.98f);
         dump(m.vertices);dump(m.indices);
     }
-    for(int p=0;p<=6;p++){
+    for(int p=0;p<=7;p++){
         World world; chicken(world,M{},p,0,0);
         for(auto& list:world.parts){
             for(auto& obj:list)for(float f:obj.matrix.a)assert(std::isfinite(f));

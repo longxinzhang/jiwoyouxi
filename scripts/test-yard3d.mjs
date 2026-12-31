@@ -156,3 +156,33 @@ for(let l=1;l<=12;l++){
   assert.equal(g.s.master,g.s.moves<=4);
 }
 console.log('Lens: unique projection for all 36 bridges and 12 complete walks passed');
+for(let l=1;l<=9;l++){
+  const b=create('nightBistro',l);
+  const delay=[1.46,2.09,2.65];
+  b.action(4);
+  assert.equal(b.s.moves,0);
+  let count=0;
+  for(const r of b.s.objects){
+    for(const food of b.recipe){
+      const key=[0,1,3][food];
+      b.action([1,3,0][food]);
+      assert.equal(b.s.selected,-1);
+      b.action(key);b.action(2);
+      assert.equal(b.s.selected,food);
+      run(b,delay[food]);
+      assert.equal(b.meterColor(),'#51ED88');
+      scene(b);
+      b.action(2);
+      count++;
+    }
+    b.action(4);run(b,.85);
+  }
+  assert(b.s.master && b.s.end===1 && count===b.s.state[8]);
+}
+const burnt=create('nightBistro');
+burnt.action(0);run(burnt,5);
+assert.equal(burnt.s.state[5],1);
+assert.equal(burnt.s.selected,-1);
+run(burnt,95);
+assert.equal(burnt.s.end,2);
+console.log('Bistro: all 9 shifts, 10 recipes, early lift, heat, burnt food and closing time passed');
