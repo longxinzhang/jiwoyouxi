@@ -36,6 +36,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('inkMatch', '彩墨快判', '反应', '辨色', '认准墨色和标记，别被文字迷惑'),
   pocketModule('sonar', '寻宝罗盘', '观察', '测距', '用距离提示推断宝箱的位置'),
   pocketModule('paintFlood', '彩田漫灌', '消除', '染色', '从左上角开始，把整片田染成一色'),
+  pocketModule('riverBoat', '小船过河', '推理', '摆渡', '安全送过狐狸、小鸡和谷子'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));

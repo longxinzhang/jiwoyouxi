@@ -29,6 +29,7 @@ import { QuickCount } from './rules/QuickCount';
 import { InkMatch } from './rules/InkMatch';
 import { Sonar } from './rules/Sonar';
 import { PaintFlood } from './rules/PaintFlood';
+import { RiverBoat } from './rules/RiverBoat';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -62,6 +63,7 @@ export function createPlay(id: string): Play {
     case 'inkMatch': return new InkMatch();
     case 'sonar': return new Sonar();
     case 'paintFlood': return new PaintFlood();
+    case 'riverBoat': return new RiverBoat();
     default: throw new Error('Unknown game ' + id);
   }
 }
