@@ -47,6 +47,7 @@ import { HikeBag } from './rules/HikeBag';
 import { OrchardLink } from './rules/OrchardLink';
 import { TeaTray } from './rules/TeaTray';
 import { QuiltBlocks } from './rules/QuiltBlocks';
+import { KeyMaze } from './rules/KeyMaze';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -98,6 +99,7 @@ export function createPlay(id: string): Play {
     case 'orchardLink': return new OrchardLink();
     case 'teaTray': return new TeaTray();
     case 'quiltBlocks': return new QuiltBlocks();
+    case 'keyMaze': return new KeyMaze();
     default: throw new Error('Unknown game ' + id);
   }
 }
