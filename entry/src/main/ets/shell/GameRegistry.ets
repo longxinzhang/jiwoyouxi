@@ -24,6 +24,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('twigTake', '最后一捆', '棋桌', '取枝', '从一堆里抽树枝，拿到最后一根'),
   pocketModule('seedSow', '播种棋', '棋桌', '播种', '沿小坑依次播种，争夺更多种子'),
   pocketModule('queenRoost', '王后栖木', '棋桌', '布阵', '让五只王后鸟彼此看不见'),
+  pocketModule('bambooLift', '竹楼叠叠', '街机', '叠楼', '抓准时机，把竹屋一层层搭高'),
 ];
 
 export function isPocketGame(id: string): boolean {

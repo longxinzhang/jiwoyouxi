@@ -17,6 +17,7 @@ import { PegHill } from './rules/PegHill';
 import { TwigTake } from './rules/TwigTake';
 import { SeedSow } from './rules/SeedSow';
 import { QueenRoost } from './rules/QueenRoost';
+import { BambooLift } from './rules/BambooLift';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -38,6 +39,7 @@ export function createPlay(id: string): Play {
     case 'twigTake': return new TwigTake();
     case 'seedSow': return new SeedSow();
     case 'queenRoost': return new QueenRoost();
+    case 'bambooLift': return new BambooLift();
     default: throw new Error('Unknown game ' + id);
   }
 }
