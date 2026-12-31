@@ -39,6 +39,7 @@ import { MatchEquation } from './rules/MatchEquation';
 import { MentalDash } from './rules/MentalDash';
 import { ChangeShop } from './rules/ChangeShop';
 import { PieSlice } from './rules/PieSlice';
+import { DropFour } from './rules/DropFour';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -82,6 +83,7 @@ export function createPlay(id: string): Play {
     case 'mentalDash': return new MentalDash();
     case 'changeShop': return new ChangeShop();
     case 'pieSlice': return new PieSlice();
+    case 'dropFour': return new DropFour();
     default: throw new Error('Unknown game ' + id);
   }
 }
