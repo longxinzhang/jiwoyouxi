@@ -3,7 +3,9 @@ import { window } from '@kit.ArkUI';
 import { AchievementEvent, AchievementState } from '../../shell/AchievementModule';
 import { moduleById, gameLogoPath } from '../../shell/GameRegistry';
 import { P } from '../oddYard/ui/Palette';
-import { YardButton, RoundButton } from '../oddYard/ui/Buttons';
+import { Steering, Pedals } from './ui/DriveControls';
+import { FullScreen } from './platform/FullScreen';
+import { YardButton } from '../oddYard/ui/Buttons';
 import { YardCrease, YardInsets } from '../oddYard/ui/YardLayout';
 import { YardWindow } from '../oddYard/platform/YardWindow';
 import { PlayStore } from '../pocket/platform/PlayStore';
@@ -34,6 +36,11 @@ export struct StudioPage {
   private clock:Pulse=new Pulse();
   private audio:Soundtrack=new Soundtrack();
   private observer:YardWindow=new YardWindow();
+  private fullScreen:FullScreen=new FullScreen();
+  private noteUntil:number=0;
+  @State hintVisible:boolean=true;
+  @State charged:boolean=false;
+  @State moving:boolean=false;
   private insets:YardInsets={top:26,bottom:18,left:0,right:0};
   private bands:YardCrease[]=[];
   private w:number=390;
@@ -86,10 +93,10 @@ export struct StudioPage {
       (insets:YardInsets,bands:YardCrease[])=>{
         this.insets=insets;this.bands=bands;this.resize();
       },()=>this.suspend());
-    if(this.disposed||!this.game.landscape)return;
+    if(this.disposed)return;
     try{
       const win=await window.getLastWindow(ctx);
-      if(!this.disposed)await win.setPreferredOrientation(window.Orientation.AUTO_ROTATION_LANDSCAPE);
+      if(!this.disposed)this.fullScreen.enter(win,this.game.landscape);
     }catch(_){this.resize();}
   }
   aboutToDisappear():void {
@@ -98,6 +105,7 @@ export struct StudioPage {
     this.disposed=true;
     this.clock.stop();
     this.audio.release();
+    this.fullScreen.release();
     this.observer.release();
     this.nativeStage=undefined;
   }
@@ -110,11 +118,13 @@ export struct StudioPage {
     this.audio.configure(this.music&&this.page==='play'&&!this.layout.tiny,
       this.soundEnabled&&(this.page==='play'||this.page==='model'||this.page==='result'));
   }
-  private resize():void {
-    const n=studioLayout(this.w,this.h,this.insets,this.bands,this.game.landscape);
+  private resize(modeChange:boolean=false):void {
+    const n=studioLayout(this.w,this.h,this.insets,this.bands,this.game.landscape&&this.page!=='model');
     if(JSON.stringify(n)===JSON.stringify(this.layout))return;
     this.cancel();
-    if(this.page==='play' && this.game.active())this.suspend();
+    if(!modeChange&&this.page==='play'&&this.game.active()&&
+      (n.view.width!==this.layout.view.width||n.view.height!==this.layout.view.height||
+        n.pane.x!==this.layout.pane.x||n.pane.y!==this.layout.pane.y))this.suspend();
     this.layout=n;
     this.refreshClock();
     this.draw();
@@ -198,7 +208,13 @@ export struct StudioPage {
     const note=this.game.s.note||this.game.help.split('。')[0];
     const labels=this.game.labels();
     if(stat!==this.status)this.status=stat;
-    if(note!==this.note)this.note=note;
+    if(note!==this.note){
+      this.note=note;
+      this.noteUntil=this.t+(this.game.active()?1.55:3.4);
+      this.hintVisible=true;
+    }
+    if(this.moving!==this.game.active())this.moving=this.game.active();
+    if(this.charged!==this.game.charged())this.charged=this.game.charged();
     if(this.game.s.level!==this.level)this.level=this.game.s.level;
     if(this.keyShape!==labels.join('|')){this.keyShape=labels.join('|');this.keys=labels;}
     this.settle();
@@ -210,6 +226,8 @@ export struct StudioPage {
     if(!surface||!this.ready||this.disposed||this.layout.tiny||this.graphicsError)return;
     const v=this.layout.view;
     this.scene.begin(v.width/Math.max(1,v.height),this.t,this.dark,this.efficient||this.slow>20?930:1440);
+    const f=this.layout.frame;
+    this.scene.frame(f.x,f.y,f.width,f.height,v.width,v.height);
     if(this.page==='model')this.scene.showcase(this.modelAngle,this.pose);
     else this.game.draw(this.scene);
     try{
@@ -233,6 +251,7 @@ export struct StudioPage {
     this.clock.start((dt:number)=>{
       if(this.disposed)return;
       this.t+=dt;this.sinceDraw+=dt;this.sinceSave+=dt;
+      if(this.hintVisible && this.t>this.noteUntil && !this.isKitchen())this.hintVisible=false;
       const active=this.page==='play'&&this.game.active();
       const target=active?(this.efficient||this.slow>20?30:60):this.page==='model'?30:14;
       if(dt>.033)this.slow=Math.min(60,this.slow+2);
@@ -249,6 +268,7 @@ export struct StudioPage {
   private show(mode:string):void {
     this.cancel();
     this.page=mode;
+    this.resize(true);
     if(mode==='play'||mode==='model'){
       this.update();this.draw();
     }
@@ -283,12 +303,27 @@ export struct StudioPage {
     if(begin){this.touchId=item.id;this.startX=x;this.startY=y;this.lastAngle=this.modelAngle;}
     if(item.id!==this.touchId)return;
     if(this.page==='model')this.modelAngle=this.lastAngle+(x-this.startX)*5;
-    else this.game.touch(x,y,x-this.startX,y-this.startY,begin?0:done?2:1);
+    else{
+      const size=this.layout.view;
+      const sensitivity=this.game.landscape?Math.min(1.9,size.width/560):1;
+      this.game.touch(x,y,(x-this.startX)*Math.max(1,sensitivity),y-this.startY,begin?0:done?2:1);
+    }
     if(done)this.touchId=-1;
     this.update();
     if(!this.game.active()||done)this.draw();
     if(done)this.save();
   }
+  private pressKey=(index:number,down:boolean):void=>{
+    if(this.page!=='play'||this.disposed||this.graphicsError)return;
+    this.game.press(index,down);
+    if(!down)return;
+    if(!this.game.cue)this.game.cue='tap';
+    this.update();
+    if(!this.game.active())this.draw();
+  };
+  private moveStick=(x:number,y:number):void=>{
+    if(this.page==='play'&&!this.disposed&&!this.graphicsError)this.game.steer(x,y);
+  };
   private handleAction(i:number):void {
     if(this.page==='model'){
       if(i===0)this.pose=(this.pose+this.poses.length-1)%this.poses.length;
@@ -301,112 +336,119 @@ export struct StudioPage {
     if(!this.game.cue)this.game.cue='tap';
     this.update();this.draw();this.save();
   }
-  private chosenKeys():string[] {return this.page==='model'?['上一姿势','转身','下一姿势']:this.keys;}
   private title():string {return moduleById(this.gameId).title;}
-  private railWidth():number {return Math.min(520,this.layout.hud.width);}
-  private small():boolean {return this.railWidth()<312;}
-  private summary():string {
-    return this.page==='model'?'造型室  ·  '+this.poses[this.pose]:this.status;
+  private isKart():boolean {return this.gameId==='cushionKart';}
+  private isKitchen():boolean {return this.gameId==='nightBistro'&&this.page!=='model';}
+  private heading():string {
+    if(this.page==='model')return '鸡仔造型室  ·  '+(this.pose+1)+' / '+this.poses.length;
+    if(this.ribbon)return this.ribbon;
+    const i=(this.level-1)%this.game.names.length;
+    return (i+1)+' / '+this.game.names.length+'   '+this.game.names[i];
   }
-  private headerLabel():string {
-    return this.page==='model'?'鸡仔造型室':this.title();
+  private surfaceColor():string {return this.dark?'#DC122529':'#CD1D3539';}
+  private order():number[] {
+    if(this.page==='model')return [0,1,2];
+    return this.isKitchen()?[0,1,3,2,4]:[0,1,2,3,4];
+  }
+  private glyph(i:number):string {
+    if(this.page==='model')return '';
+    if(this.isKitchen())return ['egg','rice','','fish',''][i];
+    if(this.gameId==='chickGolf')return ['ccw','minus','','plus','cw'][i];
+    return ['ccw','','','hint','cw'][i];
+  }
+  private accent(i:number):boolean {
+    if(!this.isKitchen())return i===(this.page==='model'?1:2);
+    return (this.meterColor==='#51ED88'&&this.note.includes('上菜'))?i===4:i===2;
+  }
+  private showNote():string {
+    if(this.failed)return '存档未完成，点此重试';
+    if(this.page==='model')return '拖动旋转  ·  '+this.poses[this.pose];
+    return this.note;
   }
 
   @Builder
-  Header(){
-    Row({space:7}){
-      RoundButton({icon:'back',name:this.page==='model'?'回到游戏':'返回大厅',dark:this.dark,press:()=>this.back()})
-      Text(this.headerLabel()).layoutWeight(1).fontColor(P.pine(this.dark)).fontWeight(FontWeight.Bold)
-        .maxLines(1).minFontSize(13).maxFontSize(21)
-      Button({type:ButtonType.Circle}){
-        Image($rawfile('gamesNext/yard3d/icons/'+(this.music?'music':'silent')+(this.dark?'_night':'')+'.svg'))
-          .width(24).height(24)
-      }.width(44).height(44).backgroundColor(P.tile(this.dark)).border({width:1,color:P.line(this.dark),radius:22})
-        .accessibilityText(this.music?'关闭音乐':'开启音乐')
-        .onClick(()=>{this.music=!this.music;this.preference();})
-      RoundButton({icon:'pause',name:'暂停',dark:this.dark,press:()=>this.suspend()})
-    }.width('100%').height(48)
+  TopButton(icon:string, name:string, handler:()=>void){
+    Button({type:ButtonType.Circle}){
+      Image($rawfile(icon)).width(24).height(24).draggable(false)
+    }.width(44).height(44).padding(0).backgroundColor(this.surfaceColor()).accessibilityText(name)
+      .border({width:1,color:'#60FFFBED',radius:22}).onClick(handler)
   }
 
   @Builder
-  Info(){
-    Column({space:2}){
-      Row({space:10}){
-        Text(this.summary()).fontColor(P.ink(this.dark)).fontWeight(FontWeight.Bold)
-          .maxLines(1).minFontSize(11).maxFontSize(16).layoutWeight(1)
-        if(this.page!=='model'){
-          Text('最佳 '+this.best).fontSize(12).fontColor(P.amber(this.dark))
+  HeadsUp(){
+    Row({space:9}){
+      this.TopButton(P.icon('back',true),this.page==='model'?'回到游戏':'返回大厅',()=>this.back())
+      Column({space:2}){
+        Text(this.heading()).fontWeight(FontWeight.Medium).fontColor('#FFE6AA')
+          .width('100%').height(16).maxLines(1).minFontSize(10).maxFontSize(13)
+        Text(this.page==='model'?this.poses[this.pose]:this.status).fontColor('#FFFEF1')
+          .fontWeight(FontWeight.Bold).maxLines(1).minFontSize(10).maxFontSize(16).width('100%').height(19)
+        if(this.meter>=0&&this.page!=='model'&&!this.isKitchen()){
+          Progress({value:this.meter,total:100,type:ProgressType.Linear}).width('100%')
+            .style({strokeWidth:4}).height(4).backgroundColor('#58677372').color('#FFCE5B')
         }
-      }.width('100%')
-      Text(this.failed?'存档未完成，点此重试':this.page==='model'?'拖动旋转，查看鸡仔的不同姿势':this.note)
-        .fontColor(this.failed?P.amber(this.dark):P.soft(this.dark)).maxLines(2).width('100%')
-        .minFontSize(11).maxFontSize(14).layoutWeight(1)
-        .onClick(()=>{if(this.failed)this.save();})
-    }.height(60).width('100%').padding({top:6,bottom:5,left:11,right:11})
-      .backgroundColor(P.fern(this.dark)).borderRadius(17)
-  }
-
-  @Builder
-  ActionRow(){
-    Row({space:5}){
-      ForEach(this.chosenKeys(),(label:string,i:number)=>{
-        Button(label,{type:ButtonType.Normal}).height(47).layoutWeight(1).padding(0)
-          .fontWeight(FontWeight.Medium).fontSize(this.small()?13:15).borderRadius(14)
-          .backgroundColor(i===Math.floor(this.chosenKeys().length/2)?'#F8C35C':'#32705C')
-          .fontColor(i===Math.floor(this.chosenKeys().length/2)?'#462E1A':'#FFF9E2')
-          .onClick(()=>this.handleAction(i))
-      },(label:string,i:number)=>this.page+'-'+i+'-'+label)
-    }.width('100%').height(47)
-  }
-
-  @Builder
-  Extras(){
+      }.padding({left:12,right:12}).backgroundColor(this.surfaceColor()).borderRadius(17)
+        .height(50).layoutWeight(1).justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Start)
+    }.width(this.layout.title.width).height(50)
+      .position({x:this.layout.title.x,y:this.layout.title.y})
     Row({space:8}){
-      YardButton({label:'玩法',icon:'book',dark:this.dark,compact:this.small(),
-        press:()=>this.details('guide')}).layoutWeight(1)
-      YardButton({label:'重来',icon:'retry',dark:this.dark,compact:this.small(),
-        press:()=>this.start(this.level)}).layoutWeight(1)
-      YardButton({label:this.page==='model'?'返回':'鸡仔',icon:'check',dark:this.dark,compact:this.small(),
-        press:()=>this.show(this.page==='model'?'play':'model')}).layoutWeight(1)
-    }.width('100%').height(48)
+      if(this.layout.tools.width>50){
+        this.TopButton('gamesNext/yard3d/icons/'+(this.music?'music':'silent')+'_night.svg',
+          this.music?'关闭音乐':'开启音乐',()=>{this.music=!this.music;this.preference();})
+      }
+      this.TopButton(P.icon('pause',true),'暂停和菜单',()=>this.suspend())
+    }.width(this.layout.tools.width).height(44)
+      .position({x:this.layout.tools.x,y:this.layout.tools.y})
+    if(this.failed||this.page==='model'||this.hintVisible||this.isKitchen()){
+      Row(){
+        Text(this.showNote()).fontWeight(FontWeight.Medium).fontColor(this.failed?'#FFBB89':'#FFFAE8')
+          .maxLines(2).minFontSize(11).maxFontSize(14).textAlign(TextAlign.Center)
+          .constraintSize({maxWidth:this.layout.cue.width}).height(this.layout.cue.height)
+          .padding({left:13,right:13,top:2,bottom:2})
+          .borderRadius(17).backgroundColor(this.surfaceColor()).onClick(()=>{if(this.failed)this.save();})
+      }.width(this.layout.cue.width).justifyContent(FlexAlign.Center)
+        .position({x:this.layout.cue.x,y:this.layout.cue.y})
+        .hitTestBehavior(this.failed?HitTestMode.Default:HitTestMode.None)
+    }
   }
 
   @Builder
-  FoldBook(){
-    Stack(){
-      Scroll(){
-        Column({space:12}){
-          Row({space:8}){
-            Image($rawfile(P.icon('book',this.dark))).width(23).height(23)
-            Text('玩法手册').fontSize(19).fontWeight(FontWeight.Bold).fontColor(P.pine(this.dark))
-          }.width('100%')
-          Text(this.game.help).fontSize(15).lineHeight(24).fontColor(P.ink(this.dark)).width('100%')
-          Text('本游戏成就').fontSize(17).fontWeight(FontWeight.Bold).fontColor(P.pine(this.dark)).width('100%')
-          PocketMedals({gameId:this.gameId,collection:this.collection,dark:this.dark})
-        }.padding(14).width('100%')
-      }.width(Math.min(410,this.layout.book.width-20))
-        .constraintSize({maxHeight:this.layout.book.height-22}).backgroundColor(P.fern(this.dark))
-        .clip(true).borderRadius(20)
-    }.width(this.layout.book.width).height(this.layout.book.height)
-      .position({x:this.layout.book.x,y:this.layout.book.y})
+  Dock(){
+    if(this.isKitchen()){
+      Progress({value:this.meter,total:100,type:ProgressType.Linear}).style({strokeWidth:8})
+        .color(this.meterColor).backgroundColor('#CE1E3434').width(this.layout.dock.width*.86).height(8)
+        .position({x:this.layout.dock.x+this.layout.dock.width*.07,y:this.layout.dock.y-10})
+    }
+    Row({space:this.layout.dock.width<350?4:8}){
+      ForEach(this.order(),(i:number)=>{
+        Button({type:ButtonType.Normal}){
+          Column({space:1}){
+            if(this.glyph(i)){
+              Image($rawfile('gamesNext/yard3d/hud/'+this.glyph(i)+'.svg')).width(23).height(23).draggable(false)
+            }
+            Text(this.page==='model'?['上一姿势','转身','下一姿势'][i]:this.keys[i])
+              .width('97%').textAlign(TextAlign.Center).maxLines(1).minFontSize(10)
+              .maxFontSize(this.glyph(i)?13:17).height(this.glyph(i)?17:24)
+              .fontColor(this.accent(i)?'#402613':'#FFFDF3').fontWeight(FontWeight.Bold)
+          }.width('100%').height('100%').justifyContent(FlexAlign.Center)
+        }.layoutWeight(this.accent(i)&&!this.isKitchen()?1.32:1).padding(0)
+          .backgroundColor(this.accent(i)?'#FFD267':this.surfaceColor()).height('100%')
+          .border({width:1.4,color:this.accent(i)?'#FFF4C3':'#93FFFEEC',radius:18})
+          .shadow({color:'#33231A11',radius:7,offsetY:3}).onClick(()=>this.handleAction(i))
+      },(i:number)=>this.page+'-'+i)
+    }.width(this.layout.dock.width).height(this.layout.dock.height)
+      .position({x:this.layout.dock.x,y:this.layout.dock.y})
   }
 
   @Builder
   Controls(){
-    Column({space:this.layout.high?16:5}){
-      this.Header()
-      if(this.layout.high){
-        Image($rawfile(gameLogoPath(this.gameId))).width(78).height(78).draggable(false)
-        Text(this.page==='model'?('姿势 '+(this.pose+1)+' / '+this.poses.length):this.game.names[(this.level-1)%this.game.names.length]).fontSize(23).fontColor(P.ink(this.dark)).fontWeight(FontWeight.Bold)
-      }
-      if(!this.layout.dual){
-        Row().height(this.layout.view.height).width('100%').hitTestBehavior(HitTestMode.None)
-      }
-      this.Info()
-      this.ActionRow()
-      this.Extras()
-    }.width(this.railWidth()).height(this.layout.hud.height).justifyContent(FlexAlign.Center)
-      .position({x:this.layout.hud.x+(this.layout.hud.width-this.railWidth())/2,y:this.layout.hud.y})
+    this.HeadsUp()
+    if(this.game.landscape&&this.page!=='model'){
+      Steering({area:this.layout.left,kart:this.isKart(),trigger:this.pressKey,steer:this.moveStick})
+      Pedals({area:this.layout.right,kart:this.isKart(),moving:this.moving,charged:this.charged,trigger:this.pressKey})
+    }else{
+      this.Dock()
+    }
   }
 
   @Builder
@@ -419,22 +461,6 @@ export struct StudioPage {
           this.raf=0;this.draw();this.refreshClock();
         })
         .onDestroy(()=>{this.nativeStage=undefined;this.clock.stop();})
-      Row(){
-        Text(((this.level-1)%this.game.names.length+1)+' / '+this.game.names.length+'   '+this.game.names[(this.level-1)%this.game.names.length])
-          .fontSize(12).fontWeight(FontWeight.Medium).fontColor('#FFF5D4')
-          .padding({left:11,right:11,top:6,bottom:6}).borderRadius(15).backgroundColor('#B128403A')
-      }.position({x:11,y:11}).visibility(this.page==='model'?Visibility.Hidden:Visibility.Visible)
-      if(this.page!=='model' && this.ribbon){
-        Text(this.ribbon).fontWeight(FontWeight.Medium).maxLines(1).minFontSize(11).maxFontSize(16)
-          .padding({left:12,right:12,top:7,bottom:7}).borderRadius(14).fontColor('#FFF8E0')
-          .backgroundColor('#DF263D39').position({x:'7%',y:this.layout.view.height-63})
-          .width('86%').textAlign(TextAlign.Center)
-      }
-      if(this.page!=='model' && this.meter>=0){
-        Progress({value:this.meter,total:100,type:ProgressType.Linear})
-          .style({strokeWidth:6}).width('78%').color(this.meterColor).backgroundColor('#82304038')
-          .position({x:'11%',y:this.layout.view.height-15})
-      }
       Row().width('100%').height('100%').backgroundColor(Color.Transparent)
         .onTouch((e:TouchEvent)=>this.handleSceneTouch(e))
       if(this.graphicsError){
@@ -443,7 +469,7 @@ export struct StudioPage {
           Button('返回大厅').onClick(()=>this.leave())
         }.width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor(P.fern(this.dark))
       }
-    }.width(this.layout.view.width).height(this.layout.view.height).clip(true).borderRadius(23)
+    }.width(this.layout.view.width).height(this.layout.view.height)
       .position({x:this.layout.view.x,y:this.layout.view.y})
   }
 
@@ -487,7 +513,7 @@ export struct StudioPage {
           Text(this.game.help).fontSize(15).lineHeight(24).fontColor(P.ink(this.dark)).width('100%')
         }else{
           if(this.page==='result'){
-            Text(this.note+'    '+this.game.s.points+' 分').fontSize(15).fontColor(P.pine(this.dark))
+            Text(this.note+'    '+this.game.s.points+' 分 · 最佳 '+this.best).fontSize(15).fontColor(P.pine(this.dark))
           }
           YardButton({label:this.failed?'保存失败，重试':this.saving?'正在保存…':this.page!=='result'?'继续游戏':
             this.game.s.end===1?'下一关':'再试一次',dark:this.dark,color:'pine',press:()=>{
@@ -495,6 +521,16 @@ export struct StudioPage {
               else if(this.page==='result')this.start((this.level-(this.game.s.end===1?0:1))%this.game.names.length+1);
               else this.show('play');
             }}).enabled(!this.saving)
+          if(this.page==='pause'){
+            Row({space:7}){
+              YardButton({label:'重来',icon:'retry',dark:this.dark,compact:true,
+                press:()=>this.start(this.level)}).layoutWeight(1)
+              YardButton({label:'玩法',dark:this.dark,compact:true,
+                press:()=>this.details('guide')}).layoutWeight(1)
+              YardButton({label:'造型室',dark:this.dark,compact:true,
+                press:()=>this.show('model')}).layoutWeight(1)
+            }.width('100%')
+          }
           Row({space:8}){
             YardButton({label:'成就',dark:this.dark,icon:'check',press:()=>this.details('awards')}).layoutWeight(1)
             YardButton({label:'返回大厅',dark:this.dark,icon:'back',compact:true,press:()=>this.leave()}).layoutWeight(1)
@@ -523,9 +559,8 @@ export struct StudioPage {
           .position({x:this.layout.pane.x,y:this.layout.pane.y})
       }else{
         Stack({alignContent:Alignment.TopStart}){
-          if(this.layout.book.width>0){this.FoldBook()}
-          this.Controls()
           this.Surface()
+          if((this.page==='play'||this.page==='model')&&!this.graphicsError){this.Controls()}
         }.width('100%').height('100%').enabled(this.page==='play'||this.page==='model')
           .accessibilityLevel(this.page==='play'||this.page==='model'?'auto':'no-hide-descendants')
         if(this.page!=='play'&&this.page!=='model'){
@@ -539,6 +574,8 @@ export struct StudioPage {
         }
       }
     }.width('100%').height('100%').backgroundColor(P.paper(this.dark))
+      .expandSafeArea([SafeAreaType.SYSTEM,SafeAreaType.CUTOUT],
+        [SafeAreaEdge.TOP,SafeAreaEdge.BOTTOM,SafeAreaEdge.START,SafeAreaEdge.END])
       .onAreaChange((_old:Area,area:Area)=>{
         this.w=Number(area.width);this.h=Number(area.height);
         this.observer.measure();this.resize();

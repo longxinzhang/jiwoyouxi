@@ -170,6 +170,10 @@ bool Renderer::render(const std::vector<float>& data){
     glViewport(0,0,targetW,targetH);
     const V eye={a[0],a[1],a[2]}, aim={a[3],a[4],a[5]};
     M matrix=camera(eye,aim,a[6],float(width)/height);
+    if(data.size()>=24 && a[12]==22.f && a[13]>0 && a[14]>0){
+        M focus=at({a[15],a[16],0})*scale({a[13],a[14],1});
+        matrix=focus*camera(eye,aim,a[6],float(width)*a[13]/(height*a[14]));
+    }
     const int sky=int(a[9]);
     const float r=((sky>>16)&255)/255.f,g=((sky>>8)&255)/255.f,b=(sky&255)/255.f;
     glClearColor(r,g,b,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);

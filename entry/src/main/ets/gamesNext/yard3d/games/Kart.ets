@@ -57,8 +57,11 @@ export class Kart extends Studio {
   id:string='cushionKart';
   landscape:boolean=true;
   names:string[]=['梨花牧场','金色麦浪','海风环岛','枫谷急弯','雪松湖','紫霞山道'];
-  help:string='点发车后自动前进。横划赛道或点左右换道，避开锥桶和别的车。黄闪电补能，满 35 可冲刺。弯道点漂移可攒能，直路漂移会损失速度。冲刺还能撞开锥桶。跑完两圈，争取前三名。';
+  help:string='点发车后自动前进。左手点箭头换一道，按住可连续换道，右手漂移、冲刺或按住刹车。也能直接横划赛道，避开锥桶和别的车。黄闪电补能，满 35 可冲刺。弯道点漂移可攒能，直路漂移会损失速度。冲刺还能撞开锥桶。跑完两圈，争取前三名。';
   private route:Circuit=new Circuit(0);
+  private direction:number=-1;
+  private held:number=0;
+  private braking:boolean=false;
   private gesture:boolean=false;
   private anchor:number=0;
   private get count():number {return 12+this.stage;}
@@ -68,7 +71,7 @@ export class Kart extends Studio {
     this.s.state=[0,0,0,35,0,0,0,0,0,2.5,4.7,7.4];
     this.s.selected=1;
     this.s.objects=new Array<number>(this.count*2).fill(0);
-    this.s.note='点发车，左右换道收闪电，避开锥桶。';
+    this.s.note='左手换道，右手发车，收集闪电冲刺。';
     this.cancel();
   }
   protected validSnapshot():boolean {
@@ -112,7 +115,16 @@ export class Kart extends Studio {
     if(this.gesture)this.s.selected=limit(this.anchor+Math.round(dx*6.5),0,2);
     if(e===2)this.gesture=false;
   }
-  cancel():void {this.gesture=false;}
+  charged():boolean {return this.s.state[3]>=35 && this.s.state[4]<=0;}
+  press(i:number,down:boolean):void {
+    if(i===3)this.braking=down;
+    if(i===0||i===4){
+      if(down){this.direction=i;this.held=.31;}
+      else if(this.direction===i)this.direction=-1;
+    }
+    if(down)this.action(i);
+  }
+  cancel():void {this.gesture=false;this.direction=-1;this.braking=false;this.held=0;}
   private rival(i:number):number {
     return LANE[i]+.39*Math.sin(this.s.elapsed*(.82+i*.42)+i*1.3);
   }
@@ -122,7 +134,11 @@ export class Kart extends Studio {
   step(dt:number):void {
     const s=this.s,a=s.state;
     for(let i=4;i<=7;i++)a[i]=Math.max(0,a[i]-dt);
-    const speed=a[4]>0?18.7:a[6]>0?6.5:11.9;
+    if(this.direction>=0){
+      this.held-=dt;
+      if(this.held<=0){this.action(this.direction);this.direction=-1;}
+    }
+    const speed=this.braking?2:a[4]>0?18.7:a[6]>0?6.5:11.9;
     a[1]+=limit(speed-a[1],-dt*11,dt*9);
     a[0]+=dt*a[1];
     a[2]+=limit(LANE[s.selected]-a[2],-dt*7.9,dt*7.9);
@@ -206,7 +222,7 @@ export class Kart extends Studio {
     const p=this.route.sample(a[0],a[2]);
     const f=this.route.sample(a[0]+3.3,a[2]*.7);
     const boost=a[4]>0;
-    const back=g.aspect<1.27?6.45:5.38;
+    const back=g.aspect<1.27?6.15:g.aspect>1.68?4.88:5.24;
     g.camera(p.x-back*p.dx,3.12,p.z-back*p.dz,f.x,.49,f.z,
       .89+(boost?.052:0)+Math.max(0,1.3-g.aspect)*.29,0xA5D8F3);
     this.course(g,p);

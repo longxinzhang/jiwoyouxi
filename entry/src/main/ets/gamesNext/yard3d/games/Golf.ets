@@ -125,8 +125,11 @@ export class Golf extends Studio {
     const s=this.s,a=s.state,c=this.course;
     const t=g.time;
     const winter=this.stage%3===2;
-    const span=Math.max(10.2,8.2/g.aspect);
-    g.camera(0,13.8,10.7,0,0,.02,-span,0xC1E6ED);
+    if(g.aspect>1.23){
+      g.camera(10.7,13.8,0,0,0,0,-Math.max(6.08,11.4/g.aspect),0xC1E6ED);
+    }else{
+      g.camera(0,13.8,10.7,0,0,.02,-Math.max(9.34,7.56/g.aspect),0xC1E6ED);
+    }
     g.box(0,-.68,0,35,.16,35,winter?0x57ACBD:0x84CCCF,0,7);
     g.box(0,-.33,0,3.48,.325,5.45,0xBE874E,0,5);
     g.box(0,-.07,0,3.27,.07,5.28,winter?0x74BF9C:0x9AD469,0,4);

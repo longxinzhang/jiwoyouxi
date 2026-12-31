@@ -39,6 +39,9 @@ export abstract class Studio {
   // Normalized screen coordinates, deltas since the beginning of a gesture.
   touch(_x:number,_y:number,_dx:number,_dy:number,_event:number):void {}
   cancel():void {}
+  press(i:number,down:boolean):void {if(down)this.action(i);}
+  steer(_x:number,_y:number):void {}
+  charged():boolean {return false;}
   get stage():number {return (this.s.level-1)%this.names.length;}
   newRound(level:number):void {
     this.s=new Round();

@@ -67,20 +67,35 @@ for(const id of games) {
 const insets={left:0,top:24,bottom:16,right:0};
 const horizontal={x:0,y:401,width:820,height:17};
 const first={x:350,y:0,width:14,height:910},second={x:710,y:0,width:14,height:910};
+const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+let checked=0;
+function verifyWindow(w,h,folds,drive,safe){
+  const l=studioLayout(w,h,safe,folds,drive);
+  assert(!l.tiny,w+' x '+h);
+  assert.deepEqual([l.view.x,l.view.y,l.view.width,l.view.height],[0,0,w,h]);
+  assert(l.frame.width>0&&l.frame.height>0);
+  const areas=[l.title,l.tools,...(drive?[l.left,l.right]:[l.dock])];
+  for(const p of [l.pane,l.cue,...areas]){
+    assert(p.x>=safe.left-.01 && p.y>=safe.top-.01 && p.x+p.width<=w-safe.right+.01 && p.y+p.height<=h-safe.bottom+.01,JSON.stringify([w,h,p]));
+    for(const f of folds)assert(!overlap(f,p),JSON.stringify([f,p]));
+  }
+  for(const [i,p] of areas.entries())for(const other of areas.slice(i+1)){
+    assert(!overlap(p,other),JSON.stringify([w,h,p,other]));
+  }
+  assert(l.tools.width>=44&&(drive?l.left.width>=98&&l.right.width>=108:l.dock.height>=44));
+  checked++;
+}
 for(const [w,h,folds=[]] of [[320,568],[390,844],[568,320],[640,360],[872,420],[800,800],
     [780,890,[first]],[820,824,[horizontal]],[1080,829,[first,second]],[1280,800],[800,1280]]){
-  for(const drive of [true,false]){
-    const l=studioLayout(w,h,insets,folds,drive);
-    assert(!l.tiny,w+' x '+h);
-    assert(l.hud.height>217 && l.hud.width>=242);
-    assert.equal(l.book.width>0,folds.length===2);
-    for(const p of [l.view,l.hud,l.pane,...(l.book.width>0?[l.book]:[])]){
-      assert(p.x>=0 && p.y>=24 && p.x+p.width<=w+.01 && p.y+p.height<=h-15.99);
-      for(const f of folds)assert(p.x>=f.x+f.width||p.x+p.width<=f.x||p.y>=f.y+f.height||p.y+p.height<=f.y);
-    }
+  for(const drive of [true,false])verifyWindow(w,h,folds,drive,insets);
+}
+for(const w of [320,361,390,430,515,623,644,705,744,890,935,1110,1364,1850]){
+  for(const h of [320,374,403,517,643,840,1020]){
+    for(const drive of [false,true])for(const edge of [0,24])verifyWindow(w,h,[],drive,{left:edge,top:18,bottom:15,right:0});
   }
 }
 assert(studioLayout(192,211,insets,[],true).tiny);
+console.log('Edge to edge and independent touch targets:',checked,'layouts');
 console.log('3D scene, audio, restoration and layout checks:',games.length,'games,',total,'stages, peak',peak,'commands');
 const golfInputs=[[[0,0]],[[0,2]],[[0,2]],[[0,2]],[[0,-4],[-14,0],[0,0]],[[-1,2]],[[0,2]],[[3,6]],[[-3,5]]];
 for(const [i,shots] of golfInputs.entries()){
@@ -227,3 +242,26 @@ await new Promise(resolve=>setImmediate(resolve));
 await song.release();
 assert.equal(closed,1);assert.equal(stops,plays);assert.equal(releases,1);
 console.log('Soundtrack: delayed callbacks, pause, resume, rapid mute and descriptor release passed');
+
+const live=create('cushionKart');
+live.press(2,true); live.press(2,false); live.press(0,true);
+run(live,.08);live.press(0,false);assert.equal(live.s.selected,0);
+live.press(4,true);run(live,.17);assert.equal(live.s.selected,1);
+live.press(1,true);live.press(1,false);run(live,.2);
+assert.equal(live.s.selected,2);
+live.press(4,false);run(live,1.5);
+const fast=live.s.state[1];
+live.press(3,true);run(live,.7);assert(live.s.state[1]<fast*.51);
+live.cancel();run(live,.6);assert(live.s.state[1]>3);
+const roll=create('bubblePath');
+roll.steer(.2,-.77);run(roll,.38);
+assert(roll.s.state[0]>0&&roll.s.state[1]>.35);
+roll.steer(0,0);const initial=roll.s.state[3];run(roll,.15);
+assert(roll.s.state[3]>0&&roll.s.state[3]<initial);
+roll.press(2,true);roll.steer(.7,-.4);run(roll,.12);
+assert.equal(roll.s.state[3],0);
+roll.press(2,false);roll.steer(0,-.9);run(roll,.08);
+assert(roll.s.state[3]>0);
+roll.cancel();run(roll,2);
+assert(roll.s.state[3]<.01);
+console.log('Continuous steering, lateral hold, braking and thumb release passed');

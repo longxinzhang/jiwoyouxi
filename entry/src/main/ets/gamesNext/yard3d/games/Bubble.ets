@@ -19,7 +19,8 @@ export class Bubble extends Studio {
   id:string='bubblePath';
   landscape:boolean=true;
   names:string[]=['风铃栈道','两棵松树','云朵弯','红球哨兵','落霞岛','冰面滑行','薄雾桥','斜风走廊','星星山口','天空环游'];
-  help:string='按住画面，向要走的方向拖动。拉得越远滚得越快，松手后靠惯性滑行。也能点前进或后退持续滚动，左右键微调，刹停定住。收集金星，避开移动红球。蓝旗是存档点，掉落三次挑战结束。冰蓝色木板更滑。';
+  help:string='左手推摇杆，或直接在画面上拖动。拉得越远滚得越快，松手后靠惯性滑行。也能点前进或后退持续滚动，推摇杆可接管方向，右手按刹停定住。收集金星，避开移动红球。蓝旗是存档点，掉落三次挑战结束。冰蓝色木板更滑。';
+  private braking:boolean=false;
   private stickX:number=0;
   private stickZ:number=0;
   private get path():number[]{return TRAILS[this.stage];}
@@ -31,7 +32,7 @@ export class Bubble extends Studio {
     // falling time, hit protection, cruise direction and horizontal nudge.
     this.s.state=[0,0,0,0,0,3,0,0,0,0,0,0];
     this.s.objects=new Array<number>(this.path.length-1).fill(0);
-    this.s.note='向上拖动起步，左右掌握平衡。';
+    this.s.note='左手推摇杆，右手刹停或自动前进。';
     this.cancel();
   }
   protected validSnapshot():boolean {
@@ -61,7 +62,7 @@ export class Bubble extends Studio {
   action(i:number):void {
     const s=this.s,a=s.state;
     if(s.end||s.phase===2)return;
-    this.cancel();
+    this.stickX=0;this.stickZ=0;
     s.phase=1;
     if(i===2){
       a[2]=0;a[3]=0;a[10]=0;a[11]=0;s.note='已停稳，可以观察前面的机关。';return;
@@ -72,14 +73,26 @@ export class Bubble extends Studio {
   }
   touch(_x:number,_y:number,dx:number,dy:number,e:number):void {
     const s=this.s;
-    if(s.phase===2||s.end)return;
+    if(s.phase===2||s.end||this.braking)return;
     s.state[10]=0;s.state[11]=0;
     if(e===2){this.cancel();return;}
     if(length2(dx,dy)<.012){this.cancel();return;}
     s.phase=1;
     this.stickX=limit(dx*8,-1,1);this.stickZ=limit(-dy*5,-1,1);
   }
-  cancel():void {this.stickX=0;this.stickZ=0;}
+  press(i:number,down:boolean):void {
+    if(i===2)this.braking=down;
+    if(down)this.action(i);
+  }
+  steer(x:number,y:number):void {
+    if(this.braking||this.s.end||this.s.phase===2)return;
+    this.stickX=x;this.stickZ=-y;
+    if(x!==0||y!==0){
+      this.s.phase=1;
+      this.s.state[10]=0;this.s.state[11]=0;
+    }
+  }
+  cancel():void {this.braking=false;this.stickX=0;this.stickZ=0;}
   idle(dt:number):void {this.s.elapsed+=dt;}
   step(dt:number):void {
     const s=this.s,a=s.state;
@@ -91,6 +104,7 @@ export class Bubble extends Studio {
       a[0]=this.center(a[6]);a[1]=a[6];a[8]=0;a[9]=.8;
       s.phase=0;s.note='已回到安全点，再次推动出发。';return;
     }
+    if(this.braking)return;
     const grip=this.ice&&Math.sin(a[1]*.45)<0?2.55:5.2;
     const nudge=Math.sign(a[11]);
     a[11]=nudge*Math.max(0,Math.abs(a[11])-dt*3.3);
