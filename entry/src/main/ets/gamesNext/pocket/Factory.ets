@@ -30,6 +30,7 @@ import { InkMatch } from './rules/InkMatch';
 import { Sonar } from './rules/Sonar';
 import { PaintFlood } from './rules/PaintFlood';
 import { RiverBoat } from './rules/RiverBoat';
+import { BalanceFruit } from './rules/BalanceFruit';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -64,6 +65,7 @@ export function createPlay(id: string): Play {
     case 'sonar': return new Sonar();
     case 'paintFlood': return new PaintFlood();
     case 'riverBoat': return new RiverBoat();
+    case 'balanceFruit': return new BalanceFruit();
     default: throw new Error('Unknown game ' + id);
   }
 }
