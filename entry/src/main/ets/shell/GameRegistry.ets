@@ -42,6 +42,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('waterJugs', '双壶量水', '数字', '量水', '用两个水壶量出指定水量'),
   pocketModule('patchwork', '花布铺砖', '巧移', '铺砖', '用双格布片盖满图案'),
   pocketModule('magicSquare', '九宫和阵', '数字', '幻方', '让每行、列和两条斜线都等于 15'),
+  pocketModule('matchEquation', '火柴算式', '数字', '移火柴', '只动一根火柴让等式成立'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
