@@ -20,6 +20,7 @@ const POCKET_MEDALS: string[][] = [
   ['iceGlide', '冰湖取星', '巧移', '冰上寻星'],
   ['juiceSort', '果汁分杯', '巧移', '分杯高手'],
   ['ringTower', '三柱移塔', '巧移', '高塔落成'],
+  ['tileTrail', '归位拼板', '巧移', '井然有序'],
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((row: string[]) => row[0]);
 function collectionGroups(): AchievementGroupDefinition[] {

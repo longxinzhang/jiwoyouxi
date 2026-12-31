@@ -17,6 +17,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('iceGlide', '冰湖取星', '巧移', '滑行', '借石头停下，收齐星星再登岸'),
   pocketModule('juiceSort', '果汁分杯', '巧移', '分类', '把混装的果汁倒回同色杯子'),
   pocketModule('ringTower', '三柱移塔', '巧移', '搬运', '把彩环依次移到右边的柱子'),
+  pocketModule('tileTrail', '归位拼板', '巧移', '滑块', '借一个空位把数字排回原位'),
 ];
 
 export function isPocketGame(id: string): boolean {
