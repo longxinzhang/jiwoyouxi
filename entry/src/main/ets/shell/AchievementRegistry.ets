@@ -52,6 +52,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('paintFlood', '彩田漫灌', '满园同色', '节水巧手', '染完全部田地后，至少还剩一步。'),
   award('riverBoat', '小船过河', '摆渡员', '顺水行舟', '九次航行内送全员过河。'),
   award('balanceFruit', '松果天平', '轻重有数', '心中有秤', '两次以内找到重松果。'),
+  award('mirrorPath', '镜子花房', '向阳花', '一缕晨光', '不超过六次调整就照到花。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 

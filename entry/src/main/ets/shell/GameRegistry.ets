@@ -38,6 +38,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('paintFlood', '彩田漫灌', '消除', '染色', '从左上角开始，把整片田染成一色'),
   pocketModule('riverBoat', '小船过河', '推理', '摆渡', '安全送过狐狸、小鸡和谷子'),
   pocketModule('balanceFruit', '松果天平', '推理', '称重', '三次称量找到更沉的松果'),
+  pocketModule('mirrorPath', '镜子花房', '推理', '光路', '转动镜面，把阳光送到花朵'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
