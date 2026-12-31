@@ -73,6 +73,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('paperKite', '纸鸢躲雨', '雨过天晴', '风筝高手', '过关时还剩至少两次机会。'),
   award('meteorGuard', '小岛守卫', '守护小岛', '水花连连', '漏接不超过一次并获胜。'),
   award('creekFish', '溪边钓鱼', '钓到啦', '稳稳收线', '钓起三条鱼且最多跑掉一条。'),
+  award('timeSense', '心中秒表', '时间旅人', '准点到达', '一局中有一次误差不超过 0.3 秒。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 

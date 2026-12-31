@@ -59,6 +59,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('paperKite', '纸鸢躲雨', '街机', '躲避', '拖动风筝躲开雨团，撑过十五秒'),
   pocketModule('meteorGuard', '小岛守卫', '街机', '拦截', '点击天空发射水珠，拦截落下的火种'),
   pocketModule('creekFish', '溪边钓鱼', '反应', '收线', '等浮漂下沉再收线，别让鱼线绷断'),
+  pocketModule('timeSense', '心中秒表', '反应', '计时', '数字消失后凭感觉按停秒表'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
