@@ -109,3 +109,25 @@ for(let level=1;level<=6;level++) {
  assert.equal(idle.s.end,level===1?1:2);
 }
 console.log('Kart: six two-lap wins, overtaking and missed podium checks passed');
+for(let level=1;level<=10;level++){
+  const b=create('bubblePath',level);
+  for(let step=0;step<850&&!b.s.end;step++){
+    const a=b.s.state;
+    b.touch(.4,.6,0,0,0);b.touch(.4,.4,(b.center(a[1]+1)-a[0])*.115,-.15,1);
+    b.advance(.05);
+  }
+  assert(b.s.master && b.s.state[7]===b.s.objects.length);
+  assert.equal(b.s.state[6],b.mid);
+}
+const fall=create("bubblePath",2);
+for(let step=0;step<150&&!fall.s.end;step++){
+  fall.touch(.2,.7,.33,0,1);fall.advance(.05);
+}
+assert.equal(fall.s.end,2);
+const saved=create('bubblePath');
+saved.action(1);run(saved,4.15);saved.action(2);
+assert.equal(saved.s.state[6],saved.mid);
+saved.touch(.24,.12,.24,0,1);run(saved,2);
+assert.equal(saved.s.state[5],2);
+assert.equal(saved.s.state[1],saved.mid);
+console.log('Bubble: all 10 trails, collectible stars, checkpoint recovery and falls passed');

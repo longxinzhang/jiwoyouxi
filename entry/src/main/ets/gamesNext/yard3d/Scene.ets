@@ -80,6 +80,14 @@ export class Scene {
     this.part(5,x-r*.26,y+r*.31,z,r*.87,r*.59,r*.62,c);
   }
 
+  star(x:number,y:number,z:number,r:number):void {
+    for(let k=0;k<5;k++){
+      const a=k*Math.PI*.4;
+      this.part(3,x-Math.sin(a)*r*.42,y+Math.cos(a)*r*.42,z,r*.42,r*.61,r*.29,0xFFC431,0,0,0,a);
+    }
+    this.part(5,x,y,z,r*.49,r*.49,r*.38,0xFFDF52);
+  }
+
   flag(x: number,y: number,z: number,scale: number,color: number): void {
     this.part(2,x,y+.8*scale,z,.025*scale,.8*scale,.025*scale,0xFFF6D4);
     this.box(x+.31*scale,y+1.39*scale,z,.31*scale,.18*scale,.04*scale,color);
