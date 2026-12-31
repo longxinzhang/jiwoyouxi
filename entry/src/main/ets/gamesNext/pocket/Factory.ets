@@ -36,6 +36,7 @@ import { WaterJugs } from './rules/WaterJugs';
 import { Patchwork } from './rules/Patchwork';
 import { MagicSquare } from './rules/MagicSquare';
 import { MatchEquation } from './rules/MatchEquation';
+import { MentalDash } from './rules/MentalDash';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -76,6 +77,7 @@ export function createPlay(id: string): Play {
     case 'patchwork': return new Patchwork();
     case 'magicSquare': return new MagicSquare();
     case 'matchEquation': return new MatchEquation();
+    case 'mentalDash': return new MentalDash();
     default: throw new Error('Unknown game ' + id);
   }
 }

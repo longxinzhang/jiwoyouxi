@@ -57,6 +57,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('patchwork', '花布铺砖', '新衣裁成', '一气呵成', '不用撤销也不拆片完成铺设。'),
   award('magicSquare', '九宫和阵', '九宫圆满', '方寸有数', '不移动已放好的数字完成九宫。'),
   award('matchEquation', '火柴算式', '火花一闪', '眼明手稳', '第一次移火柴就成功。'),
+  award('mentalDash', '口算小摊', '小小账房', '精打细算', '十道题里至多答错一次。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 
