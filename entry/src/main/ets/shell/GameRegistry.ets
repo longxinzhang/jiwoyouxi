@@ -14,6 +14,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('twentyFour', '巧算廿四', '推理', '算术', '用完四张牌，算出二十四'),
   pocketModule('inkTrail', '一笔花径', '巧移', '连线', '从脚印出发，一笔走遍花园'),
   pocketModule('barnPush', '仓库运粮', '巧移', '推箱', '把每一袋粮食推到标记上'),
+  pocketModule('iceGlide', '冰湖取星', '巧移', '滑行', '借石头停下，收齐星星再登岸'),
 ];
 
 export function isPocketGame(id: string): boolean {

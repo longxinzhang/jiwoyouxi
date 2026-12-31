@@ -7,6 +7,7 @@ import { CanalSpin } from './rules/CanalSpin';
 import { TwentyFour } from './rules/TwentyFour';
 import { InkTrail } from './rules/InkTrail';
 import { BarnPush } from './rules/BarnPush';
+import { IceGlide } from './rules/IceGlide';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -18,6 +19,7 @@ export function createPlay(id: string): Play {
     case 'twentyFour': return new TwentyFour();
     case 'inkTrail': return new InkTrail();
     case 'barnPush': return new BarnPush();
+    case 'iceGlide': return new IceGlide();
     default: throw new Error('Unknown game ' + id);
   }
 }
