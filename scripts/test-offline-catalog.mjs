@@ -17,17 +17,19 @@ let source = ['shell/AchievementModule','shell/GameModule','shell/GameRegistry',
 source += '\n'+hub.slice(hub.indexOf('const HOME_GAME_ORDER'),hub.indexOf('@Component'));
 source += '\nclass Hub {\n'+selectors.join('\n')+'\n}';
 source = source.replace(/^import [\s\S]*?;\s*$/gm,'').replace(/^export /gm,'');
-const {Hub,gameLogoPath,hubLayout,isPocketGame}=vm.runInNewContext(stripTypeScriptTypes(source)+
-  '\n({ Hub, gameLogoPath,hubLayout,isPocketGame })');
+const {Hub,gameLogoPath,hubLayout,isPocketGame,POCKET_MODULES}=vm.runInNewContext(stripTypeScriptTypes(source)+
+  '\n({ Hub, gameLogoPath,hubLayout,isPocketGame,POCKET_MODULES })');
 const page = new Hub();
-page.session={gameFilter:'全部'};
+page.session={gameFilter:'全部',query:''};
 const games=page.homeModules();
-assert.equal(games.length,41);
-assert.equal(new Set(games.map(g=>g.id)).size,41);
-assert.equal(new Set(games.map(g=>g.title)).size,41);
+const expected=11+POCKET_MODULES.length;
+assert(expected>=41);
+assert.equal(games.length,expected);
+assert.equal(new Set(games.map(g=>g.id)).size,expected);
+assert.equal(new Set(games.map(g=>g.title)).size,expected);
 assert.equal(games[10].id,'oddYard');
-assert.equal(games.filter(g=>isPocketGame(g.id)).length,30);
-assert.equal(new Set(games.map(g=>gameLogoPath(g.id))).size,41);
+assert.equal(games.filter(g=>isPocketGame(g.id)).length,POCKET_MODULES.length);
+assert.equal(new Set(games.map(g=>gameLogoPath(g.id))).size,expected);
 const archive = new Set();
 for (const g of games) {
   assert(existsSync(new URL('resources/rawfile/'+gameLogoPath(g.id),root)),g.id);
@@ -54,11 +56,20 @@ for(const filter of page.categories()){
     }
   }
 }
-assert.equal(archive.size,41);assert.deepEqual(counts,[41,11,6,6,6,6,6]);
+assert.equal(archive.size,expected);assert.equal(counts[0],expected);
+assert.equal(counts.slice(1).reduce((a,b)=>a+b,0),expected);
+assert(counts.every(n=>n>0));assert.equal(counts.length,10);
+page.session.gameFilter='全部';
+for(const g of games){
+  page.session.query=' '+g.title+' ';
+  assert(page.filtered().some(x=>x.id===g.id));
+}
+page.session.query='贪吃蛇';assert.equal(page.filtered()[0].id,'sproutSnake');
+page.session.query='不存在的玩法';assert.equal(page.filtered().length,0);
 for(const path of ['gamesNext/pocket','gamesNext/oddYard']){
   const folder=new URL('resources/rawfile/'+path+'/',root);
   for(const file of readdirSync(folder,{recursive:true,withFileTypes:true})){
     if(file.isFile())assert(/\.(svg|wav)$/.test(file.name), file.name);
   }
 }
-console.log('PASS 41 public routes, unique titles and logos, 7 filters, favorites, recents and 448 layout combinations.');
+console.log('PASS '+expected+' public routes, unique titles and logos, 10 filters, search, favorites, recents and 640 layouts.', counts);

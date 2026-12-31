@@ -6,40 +6,42 @@ function pocketModule(id: string, title: string, category: string, kind: string,
 }
 
 export const POCKET_MODULES: GameModule[] = [
-  pocketModule('miniSudoku', '四季数独', '推理', '填数', '让行、列和小宫里的数字各不相同'),
-  pocketModule('threadArt', '像素织画', '推理', '数织', '按边上的数字织出小图案'),
+  pocketModule('miniSudoku', '四季数独', '数字', '填数', '让行、列和小宫里的数字各不相同'),
+  pocketModule('threadArt', '像素织画', '观察', '数织', '按边上的数字织出小图案'),
   pocketModule('tentGrove', '林间露营', '推理', '扎营', '给每棵树留一顶帐篷'),
   pocketModule('floralCode', '花束配方', '推理', '推断', '用花店的反馈推断花材和顺序'),
   pocketModule('canalSpin', '风车水渠', '推理', '接水', '转动水渠，让清水流遍农田'),
-  pocketModule('twentyFour', '巧算廿四', '推理', '算术', '用完四张牌，算出二十四'),
+  pocketModule('twentyFour', '巧算廿四', '数字', '算术', '用完四张牌，算出二十四'),
   pocketModule('inkTrail', '一笔花径', '巧移', '连线', '从脚印出发，一笔走遍花园'),
   pocketModule('barnPush', '仓库运粮', '巧移', '推箱', '把每一袋粮食推到标记上'),
   pocketModule('iceGlide', '冰湖取星', '巧移', '滑行', '借石头停下，收齐星星再登岸'),
   pocketModule('juiceSort', '果汁分杯', '巧移', '分类', '把混装的果汁倒回同色杯子'),
   pocketModule('ringTower', '三柱移塔', '巧移', '搬运', '把彩环依次移到右边的柱子'),
   pocketModule('tileTrail', '归位拼板', '巧移', '滑块', '借一个空位把数字排回原位'),
-  pocketModule('fenceDuel', '圈地小院', '棋桌', '围地', '在圆点之间修篱笆，围出更多小院'),
+  pocketModule('fenceDuel', '圈地小院', '策略', '围地', '在圆点之间修篱笆，围出更多小院'),
   pocketModule('flipPond', '黑白池塘', '棋桌', '翻棋', '夹住对手的棋子，让池塘变色'),
   pocketModule('pegHill', '孔明跳珠', '棋桌', '跳子', '跳过相邻珠子，争取只留一颗'),
-  pocketModule('twigTake', '最后一捆', '棋桌', '取枝', '从一堆里抽树枝，拿到最后一根'),
+  pocketModule('twigTake', '最后一捆', '策略', '取枝', '从一堆里抽树枝，拿到最后一根'),
   pocketModule('seedSow', '播种棋', '棋桌', '播种', '沿小坑依次播种，争夺更多种子'),
-  pocketModule('queenRoost', '王后栖木', '棋桌', '布阵', '让五只王后鸟彼此看不见'),
+  pocketModule('queenRoost', '王后栖木', '推理', '布阵', '让五只王后鸟彼此看不见'),
   pocketModule('bambooLift', '竹楼叠叠', '街机', '叠楼', '抓准时机，把竹屋一层层搭高'),
   pocketModule('meadowRun', '草坡飞跑', '街机', '跳跃', '小鸡跑呀跑，跳过沿途的石头'),
   pocketModule('fruitRain', '落果小篮', '街机', '接物', '拖动篮子接鲜果，闪开落石'),
   pocketModule('sproutSnake', '豆苗小蛇', '街机', '贪吃蛇', '绕开墙壁和尾巴，多吃几粒豆子'),
   pocketModule('archeryBay', '海湾投篮', '街机', '投球', '观察篮筐位置，选准力度抛球'),
   pocketModule('paddlePals', '桌上对拍', '街机', '接球', '移动球拍回击，抢先赢下五球'),
-  pocketModule('burrow', '萝卜地鼠', '轻玩', '反应', '看准地鼠出洞，别点到小兔'),
-  pocketModule('echoBeat', '回声小鼓', '轻玩', '听记', '看闪光听鼓点，按顺序敲回去'),
-  pocketModule('quickCount', '舒尔特表', '轻玩', '找数', '从一数到二十五，看你有多快'),
-  pocketModule('inkMatch', '彩墨快判', '轻玩', '辨色', '认准墨色和标记，别被文字迷惑'),
-  pocketModule('sonar', '寻宝罗盘', '轻玩', '测距', '用距离提示推断宝箱的位置'),
-  pocketModule('paintFlood', '彩田漫灌', '轻玩', '染色', '从左上角开始，把整片田染成一色'),
+  pocketModule('burrow', '萝卜地鼠', '反应', '反应', '看准地鼠出洞，别点到小兔'),
+  pocketModule('echoBeat', '回声小鼓', '观察', '听记', '看闪光听鼓点，按顺序敲回去'),
+  pocketModule('quickCount', '舒尔特表', '反应', '找数', '从一数到二十五，看你有多快'),
+  pocketModule('inkMatch', '彩墨快判', '反应', '辨色', '认准墨色和标记，别被文字迷惑'),
+  pocketModule('sonar', '寻宝罗盘', '观察', '测距', '用距离提示推断宝箱的位置'),
+  pocketModule('paintFlood', '彩田漫灌', '消除', '染色', '从左上角开始，把整片田染成一色'),
 ];
 
+const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
+
 export function isPocketGame(id: string): boolean {
-  return POCKET_MODULES.some((g: GameModule) => g.id === id);
+  return POCKET_IDS.has(id);
 }
 
 export const GAME_MODULES: GameModule[] = [

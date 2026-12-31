@@ -199,7 +199,15 @@ export struct HubPage {
       }
       this.SectionTitle(false)
       this.GameFilters()
-      this.GameGrid(false)
+      if (this.filtered().length > 0) {
+        this.GameGrid(false)
+      } else {
+        Column({ space: 8 }) {
+          Text('这次没找到，换个词试试').fontColor(this.mutedColor()).fontSize(14)
+          Button('查看全部游戏').height(44).backgroundColor(this.panelColor()).fontColor(this.activeColor())
+            .onClick(() => { this.session.query = ''; this.session.gameFilter = '全部'; })
+        }.width('100%').padding(18)
+      }
       HubStatsPanel({ playStreak: this.playStreak(), unlockedBadges: this.unlockedBadges(),
         stacked: this.layout.contentWidth < 280 * this.layout.textScale,
         badgeTotal: this.badgeTotal(), isDarkMode: this.isDarkMode(),
@@ -235,21 +243,32 @@ export struct HubPage {
   }
 
   private category(game: GameModule): string {
-    return isPocketGame(game.id) ? game.tags[0] : '经典';
+    if (isPocketGame(game.id)) return game.tags[0];
+    switch (game.id) {
+      case 'tenGarden':
+      case 'chicken2048Next': return '数字';
+      case 'minesweeperNext': return '推理';
+      case 'freecellNext': return '棋桌';
+      case 'rpsBattleNext': return '策略';
+      case 'memoryPairs':
+      case 'oddYard': return '观察';
+      default: return '消除';
+    }
   }
 
   private categories(): string[] {
-    const list: string[] = ['全部'];
-    this.homeModules().forEach((game: GameModule) => {
-      const category = this.category(game);
-      if (!list.includes(category)) list.push(category);
-    });
-    return list;
+    return ['全部','数字','推理','巧移','棋桌','消除','街机','反应','观察','策略'];
   }
 
   private filtered(): GameModule[] {
-    return this.homeModules().filter((game: GameModule) =>
-      this.session.gameFilter === '全部' || this.category(game) === this.session.gameFilter);
+    const filter = this.session.gameFilter;
+    const query = this.session.query.trim().toLowerCase();
+    return this.homeModules().filter((game: GameModule) => {
+      if (filter !== '全部' && this.category(game) !== filter) return false;
+      if (!query) return true;
+      const data = game.title + ' ' + game.subtitle + ' ' + game.tags.join(' ') + ' ' + this.category(game);
+      return data.toLowerCase().includes(query);
+    });
   }
 
   @Builder
@@ -270,13 +289,24 @@ export struct HubPage {
   @Builder
   GameFilters() {
     Column({ space: 5 }) {
-      if (this.layout.contentWidth < this.categories().length * 48 - 4 || this.layout.textScale > 1.25) {
-        this.FilterRow(this.categories().slice(0,4))
-        this.FilterRow(this.categories().slice(4))
+      if (this.session.searching) {
+        TextInput({ text: this.session.query, placeholder: '搜游戏名、玩法或关键词' })
+          .width('100%').height(46).fontSize(15).borderRadius(16).fontColor(this.inkColor())
+          .backgroundColor(this.panelColor()).placeholderColor(this.mutedColor())
+          .maxLength(28).cancelButton({ style: CancelButtonStyle.INPUT })
+          .onChange((value: string) => { this.session.query = value; })
+      }
+      if (this.layout.contentWidth < 242) {
+        this.FilterRow(this.categories().slice(0, 4))
+        this.FilterRow(this.categories().slice(4, 7))
+        this.FilterRow(this.categories().slice(7))
+      } else if (this.layout.contentWidth < 512 || this.layout.textScale > 1.25) {
+        this.FilterRow(this.categories().slice(0,5))
+        this.FilterRow(this.categories().slice(5))
       } else {
         this.FilterRow(this.categories())
       }
-    }.width(Math.min(this.layout.contentWidth, 690))
+    }.width(Math.min(this.layout.contentWidth, 920))
   }
 
   @Builder
@@ -285,17 +315,31 @@ export struct HubPage {
       Text(favorites ? '我的收藏' : '精选游戏')
         .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.inkColor()).layoutWeight(1)
       Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` :
-        this.session.gameFilter === '全部' ? `${this.homeModules().length} 款随心玩` :
+        this.session.gameFilter === '全部' && !this.session.query ? `${this.homeModules().length} 款随心玩` :
           `${this.filtered().length} / ${this.homeModules().length} 款`)
         .fontSize(11).fontColor(this.mutedColor()).maxLines(1)
-    }.width('100%').padding({ top: 6, bottom: 2 })
+      if (!favorites) {
+        Button(this.session.searching ? '收起' : '找游戏').height(44).fontSize(13).padding({left:12,right:12})
+          .backgroundColor(this.panelColor()).fontColor(this.activeColor())
+          .onClick(() => {
+            this.session.searching = !this.session.searching;
+            this.session.query = '';
+            if (this.session.searching) this.session.gameFilter = '全部';
+          })
+      }
+    }.width('100%').padding({ top: 2 })
   }
 
   private gridColumns(favorites: boolean): number {
-    const category = this.session.gameFilter;
-    if (favorites || category === '全部' || category === '经典' || this.layout.columns < 4) return this.layout.columns;
-    // Each new section has six cards. Balance the last row instead of isolating the sixth card.
-    return this.layout.contentWidth >= 1112 * this.layout.textScale ? 6 : 3;
+    const cols = this.layout.columns;
+    if (favorites || this.session.gameFilter === '全部' || cols < 3) return cols;
+    // Keep small categories balanced, especially when turning a tablet.
+    const count = this.filtered().length;
+    let n = this.layout.contentWidth >= 1112 * this.layout.textScale ? 6 : cols;
+    if (count <= n) return n;
+    while (n > 2 && count % n === 1) n--;
+    if (count === 6 && n < 6) n = 3;
+    return n;
   }
 
   private gridWidth(favorites: boolean): number {
@@ -314,7 +358,7 @@ export struct HubPage {
           .width(this.gridWidth(favorites))
           .margin({ right: (index + 1) % this.gridColumns(favorites) === 0 ? 0 : this.layout.gap,
             bottom: this.layout.gap })
-      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter) + this.gridColumns(favorites))
+      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter + this.session.query) + this.gridColumns(favorites))
     }.width('100%')
   }
 

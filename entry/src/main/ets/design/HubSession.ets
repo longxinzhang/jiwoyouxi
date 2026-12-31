@@ -4,6 +4,8 @@ import { AchievementFilter } from '../shell/AchievementModule';
 @Observed
 export class HubSession {
   gameFilter: string = '全部';
+  query: string = '';
+  searching: boolean = false;
   activeTab: number = 0;
   achievementFilter: AchievementFilter = 'all';
   selectedAchievementId: string = '';

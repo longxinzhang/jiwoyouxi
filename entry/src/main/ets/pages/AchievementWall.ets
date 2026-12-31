@@ -27,6 +27,9 @@ export struct AchievementWall {
   @ObjectLink @Watch('syncDetailPresentation') session: HubSession;
   @Prop @Watch('syncDetailPresentation') splitDetail: boolean = false;
   @Prop detailWidth: number = 340;
+  @State private find: boolean = false;
+  @State private term: string = '';
+  @State private limit: number = 8;
   @State private isDetailSheetPresented: boolean = false;
 
   aboutToAppear(): void { this.syncDetailPresentation(); }
@@ -37,14 +40,18 @@ export struct AchievementWall {
       this.FilterBar()
       Row({ space: 24 }) {
         Column() {
-        HubScroll({ session: this.session, slot: 2, resetKey: this.session.achievementFilter }) {
+        HubScroll({ session: this.session, slot: 2, resetKey: this.session.achievementFilter + this.term }) {
           Column({ space: 20 }) {
             if (this.visibleGroups().length === 0) {
               this.FilterEmptyPanel()
             } else {
-              ForEach(this.visibleGroups(), (group: AchievementGroupView) => {
+              ForEach(this.visibleGroups().slice(0,this.limit), (group: AchievementGroupView) => {
                 this.AchievementGroup(group)
               }, (group: AchievementGroupView) => achievementGroupRenderKey(group, this.session.achievementFilter))
+              if (this.limit < this.visibleGroups().length) {
+                Button('查看更多游戏的成就').height(46).fontSize(14).backgroundColor(this.groupSurfaceColor())
+                  .fontColor(this.inkColor()).onClick(() => { this.limit += 8; })
+              }
             }
           }.width('100%')
         }
@@ -118,6 +125,12 @@ export struct AchievementWall {
         }
         .layoutWeight(1)
 
+        Button(this.find ? '收起' : '查找').height(44).fontSize(13).padding({left:10,right:10})
+          .fontColor(this.inkColor()).backgroundColor(this.groupSurfaceColor()).onClick(() => {
+            this.find = !this.find;
+            this.term = '';
+            this.limit = 8;
+          })
         Text(`${this.summary().unlocked} / ${this.summary().total}`)
           .fontSize(14)
           .fontWeight(FontWeight.Bold)
@@ -129,6 +142,13 @@ export struct AchievementWall {
       .width('100%')
       .alignItems(VerticalAlign.Center)
 
+      if (this.find) {
+        TextInput({ text: this.term, placeholder: '搜索游戏名或成就' })
+          .height(44).width('100%').fontSize(14).maxLength(30)
+          .backgroundColor(this.groupSurfaceColor()).fontColor(this.inkColor())
+          .cancelButton({ style: CancelButtonStyle.INPUT })
+          .onChange((v: string) => { this.term = v; this.limit = 8; })
+      }
       Stack({ alignContent: Alignment.Start }) {
         Row()
           .width('100%')
@@ -329,11 +349,11 @@ export struct AchievementWall {
         .height(64)
         .objectFit(ImageFit.Contain)
         .accessibilityLevel('no')
-      Text(this.emptyTitle())
+      Text(this.term.trim() ? '没有匹配的成就' : this.emptyTitle())
         .fontSize(16)
         .fontWeight(FontWeight.Bold)
         .fontColor(this.inkColor())
-      Text(this.emptyDescription())
+      Text(this.term.trim() ? '换个名称或切换到全部试试。' : this.emptyDescription())
         .fontSize(12)
         .fontColor(this.mutedColor())
         .textAlign(TextAlign.Center)
@@ -359,7 +379,16 @@ export struct AchievementWall {
   }
 
   private visibleGroups(): AchievementGroupView[] {
-    return achievementGroupsForState(this.achievementState, this.session.achievementFilter);
+    const groups = achievementGroupsForState(this.achievementState, this.session.achievementFilter);
+    const key = this.term.trim().toLowerCase();
+    if (!key) return groups;
+    const matches: AchievementGroupView[] = [];
+    groups.forEach((group: AchievementGroupView) => {
+      const items = group.items.filter((item: AchievementViewItem) => (group.definition.title +
+        item.definition.title + item.definition.summary + item.definition.detail).toLowerCase().includes(key));
+      if (items.length) matches.push({ definition: group.definition, items: items });
+    });
+    return matches;
   }
 
   private summary() {
