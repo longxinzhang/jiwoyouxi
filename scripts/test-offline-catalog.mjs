@@ -17,12 +17,12 @@ let source = ['shell/AchievementModule','shell/GameModule','shell/GameRegistry',
 source += '\n'+hub.slice(hub.indexOf('const HOME_GAME_ORDER'),hub.indexOf('@Component'));
 source += '\nclass Hub {\n'+selectors.join('\n')+'\n}';
 source = source.replace(/^import [\s\S]*?;\s*$/gm,'').replace(/^export /gm,'');
-const {Hub,gameLogoPath,hubLayout,isPocketGame,POCKET_MODULES}=vm.runInNewContext(stripTypeScriptTypes(source)+
-  '\n({ Hub, gameLogoPath,hubLayout,isPocketGame,POCKET_MODULES })');
+const {Hub,gameLogoPath,hubLayout,isPocketGame,isStudioGame,STUDIO_MODULES,POCKET_MODULES}=vm.runInNewContext(stripTypeScriptTypes(source)+
+  '\n({ Hub, gameLogoPath,hubLayout,isPocketGame,isStudioGame,STUDIO_MODULES,POCKET_MODULES })');
 const page = new Hub();
 page.session={gameFilter:'全部',query:''};
 const games=page.homeModules();
-const expected=11+POCKET_MODULES.length;
+const expected=11+POCKET_MODULES.length+STUDIO_MODULES.length;
 assert(expected>=41);
 assert.equal(games.length,expected);
 assert.equal(new Set(games.map(g=>g.id)).size,expected);
@@ -33,7 +33,10 @@ assert.equal(new Set(games.map(g=>gameLogoPath(g.id))).size,expected);
 const archive = new Set();
 for (const g of games) {
   assert(existsSync(new URL('resources/rawfile/'+gameLogoPath(g.id),root)),g.id);
-  if(isPocketGame(g.id)) {
+  if(isStudioGame(g.id)) {
+    assert(index.includes('isStudioGame(this.activeGame)'));
+    assert(ets('gamesNext/yard3d/Games').includes("case '"+g.id+"'"));
+  } else if(isPocketGame(g.id)) {
     assert(index.includes('isPocketGame(this.activeGame)'));
     assert(ets('gamesNext/pocket/Factory').includes("case '"+g.id+"'"));
   } else assert(index.includes("this.activeGame === '"+g.id+"'"),g.id);
@@ -58,7 +61,7 @@ for(const filter of page.categories()){
 }
 assert.equal(archive.size,expected);assert.equal(counts[0],expected);
 assert.equal(counts.slice(1).reduce((a,b)=>a+b,0),expected);
-assert(counts.every(n=>n>0));assert.equal(counts.length,10);
+assert(counts.every(n=>n>0));assert.equal(counts.length,11);
 page.session.gameFilter='全部';
 for(const g of games){
   page.session.query=' '+g.title+' ';
@@ -72,4 +75,4 @@ for(const path of ['gamesNext/pocket','gamesNext/oddYard']){
     if(file.isFile())assert(/\.(svg|wav)$/.test(file.name), file.name);
   }
 }
-console.log('PASS '+expected+' public routes, unique titles and logos, 10 filters, search, favorites, recents and 640 layouts.', counts);
+console.log('PASS '+expected+' public routes, unique titles and logos, 11 filters, search, favorites, recents and 704 layouts.', counts);

@@ -6,7 +6,7 @@ import { HubWindow } from '../design/HubWindow';
 import { achievementSummaryForState } from '../shell/AchievementEngine';
 import { AchievementState } from '../shell/AchievementModule';
 import { APPEARANCE_DARK, APPEARANCE_LIGHT, APPEARANCE_SYSTEM, CoopAppSnapshot, GameModule, GameRecord, isGameHidden } from '../shell/GameModule';
-import { GAME_MODULES, moduleById, gameLogoPath, isPocketGame } from '../shell/GameRegistry';
+import { GAME_MODULES, moduleById, gameLogoPath, isPocketGame, isStudioGame } from '../shell/GameRegistry';
 import { AchievementWall } from './AchievementWall';
 import { HubGameCard } from './HubGameCard';
 import { HubHeroBanner } from './HubHeroBanner';
@@ -243,6 +243,7 @@ export struct HubPage {
   }
 
   private category(game: GameModule): string {
+    if (isStudioGame(game.id)) return '3D';
     if (isPocketGame(game.id)) return game.tags[0];
     switch (game.id) {
       case 'tenGarden':
@@ -257,7 +258,7 @@ export struct HubPage {
   }
 
   private categories(): string[] {
-    return ['全部','数字','推理','巧移','棋桌','消除','街机','反应','观察','策略'];
+    return ['全部','3D','数字','推理','巧移','棋桌','消除','街机','反应','观察','策略'];
   }
 
   private filtered(): GameModule[] {
@@ -277,9 +278,9 @@ export struct HubPage {
       ForEach(names, (key: string) => {
         Button({ type: ButtonType.Normal }) {
           Text(key).fontSize(14).fontWeight(FontWeight.Medium).maxLines(1).maxFontSize(15).minFontSize(11)
-            .fontColor(this.session.gameFilter === key ? '#FFF7E4' : this.inkColor())
+            .fontColor(this.session.gameFilter === key ? '#FFF7E4' : key === '3D' ? '#533518' : this.inkColor())
         }.height(44).layoutWeight(1).padding(0).borderRadius(16)
-          .backgroundColor(this.session.gameFilter === key ? '#367154' : this.panelColor())
+          .backgroundColor(this.session.gameFilter === key ? '#367154' : key === '3D' ? '#FFD079' : this.panelColor())
           .accessibilityText(key + (this.session.gameFilter === key ? '，已选' : ''))
           .onClick(() => { this.session.gameFilter = key; })
       }, (key: string) => key)
@@ -296,13 +297,13 @@ export struct HubPage {
           .maxLength(28).cancelButton({ style: CancelButtonStyle.INPUT })
           .onChange((value: string) => { this.session.query = value; })
       }
-      if (this.layout.contentWidth < 242) {
+      if (this.layout.contentWidth < 286) {
         this.FilterRow(this.categories().slice(0, 4))
-        this.FilterRow(this.categories().slice(4, 7))
-        this.FilterRow(this.categories().slice(7))
-      } else if (this.layout.contentWidth < 512 || this.layout.textScale > 1.25) {
-        this.FilterRow(this.categories().slice(0,5))
-        this.FilterRow(this.categories().slice(5))
+        this.FilterRow(this.categories().slice(4, 8))
+        this.FilterRow(this.categories().slice(8))
+      } else if (this.layout.contentWidth < 582 || this.layout.textScale > 1.25) {
+        this.FilterRow(this.categories().slice(0,6))
+        this.FilterRow(this.categories().slice(6))
       } else {
         this.FilterRow(this.categories())
       }

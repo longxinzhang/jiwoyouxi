@@ -5,6 +5,14 @@ function pocketModule(id: string, title: string, category: string, kind: string,
     icon: '✧', highScoreLabel: '最佳得分' };
 }
 
+export const STUDIO_MODULES: GameModule[] = [
+  pocketModule('chickGolf', '鸡仔高尔夫', '3D', '迷你果岭', '拖动瞄准，借木边反弹，挑战九座果岭'),
+];
+
+export function isStudioGame(id: string): boolean {
+  return STUDIO_MODULES.some((game: GameModule) => game.id === id);
+}
+
 export const POCKET_MODULES: GameModule[] = [
   pocketModule('miniSudoku', '四季数独', '数字', '填数', '让行、列和小宫里的数字各不相同'),
   pocketModule('threadArt', '像素织画', '观察', '数织', '按边上的数字织出小图案'),
@@ -241,7 +249,8 @@ export const GAME_MODULES: GameModule[] = [
     accent: '#28745D',
     highScoreLabel: '已解谜题'
   },
-  ...POCKET_MODULES
+  ...POCKET_MODULES,
+  ...STUDIO_MODULES
 ];
 
 export function moduleById(id: string): GameModule {
@@ -254,6 +263,7 @@ export function moduleById(id: string): GameModule {
 }
 
 export function gameLogoPath(gameId: string): string {
+  if (isStudioGame(gameId)) return 'gamesNext/yard3d/icons/' + gameId + '.svg';
   if (isPocketGame(gameId)) return 'gamesNext/pocket/logos/' + gameId + '.svg';
   if (gameId === 'oddYard') return 'gamesNext/oddYard/art/detective.svg';
   if (gameId === 'tenGarden') return 'gamesNext/tenGarden/scene/logo.svg';

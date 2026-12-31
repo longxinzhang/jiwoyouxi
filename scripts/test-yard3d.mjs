@@ -1,0 +1,94 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import assert from 'node:assert/strict';
+
+const base = 'entry/src/main/ets/gamesNext/yard3d/';
+const sources = ['Scene', 'Studio', '../oddYard/ui/YardLayout', 'ui/Layout',
+  ...readdirSync(base+'games').filter(f=>f.endsWith('.ets')).map(f=>'games/'+f.slice(0,-4)), 'Games'];
+const src = sources.map(f=>readFileSync(base+f+'.ets','utf8').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n');
+const {makeStudio,Scene,studioLayout} = runInNewContext(stripTypeScriptTypes(src)+'\n;({makeStudio,Scene,studioLayout})');
+const create = (id,n=1) => { const game=makeStudio(id); game.newRound(n); return game; };
+function run(game,seconds=30,dt=.02) {
+  for(let i=0;i<Math.ceil(seconds/dt)&&game.active();i++) game.advance(dt);
+}
+
+const games=readdirSync('entry/src/main/resources/rawfile/gamesNext/yard3d/icons')
+  .filter(f=>!/^music|^silent/.test(f)).map(f=>f.slice(0,-4));
+let peak=0,total=0;
+function scene(g,aspect=1.6,dark=false) {
+  const sc=new Scene();
+  sc.begin(aspect,3.24,dark,1330);
+  g.draw(sc);
+  const data=sc.finish(),end=data[11];
+  assert(end>36&&end<data.length&&end%12===0,g.id+' scene size '+end);
+  assert(data.slice(0,end).every(Number.isFinite),g.id+' invalid transform');
+  assert(data[6]!==0);
+  peak=Math.max(peak,end/12-1);
+}
+for(const id of games) {
+  const g=create(id);
+  assert.equal(g.id,id);
+  assert(g.names.length>=5);
+  const track=readFileSync('entry/src/main/resources/rawfile/gamesNext/yard3d/audio/'+id+'.wav');
+  assert.equal(track.toString('ascii',8,12),'WAVE');
+  assert(track.length>230000 && track.length<1048576);
+  for(let l=1;l<=g.names.length;l++){
+    total++;
+    g.newRound(l);
+    const copy=create(id);
+    assert(copy.restore(g.save()) && copy.save()===g.save());
+    assert(!copy.restore('{}'));
+    assert(!copy.restore(g.save().replace('"level":'+l,'"level":-1')));
+    assert(g.status() && g.labels().length<=5);
+    for(const asp of [.72,1,1.36,2.36])scene(g,asp,asp>1);
+    g.action(2);run(g,.14);
+    assert(copy.restore(g.save()));
+    g.advance(Infinity);g.advance(-1);
+    for(let i=0;i<115;i++){
+      if(g.s.end)break;
+      g.touch(.32,.42,0,0,0);
+      g.touch(.4,.7,Math.cos(i)*.31,.28,1);
+      g.touch(.4,.7,Math.cos(i)*.31,.28,2);
+      g.action(i%g.labels().length);
+      run(g,.18,.03);
+      if(i%25===0)scene(g);
+      assert(g.s.state.every(Number.isFinite));
+    }
+    assert(copy.restore(g.save()));
+    scene(copy);
+  }
+}
+const insets={left:0,top:24,bottom:16,right:0};
+const horizontal={x:0,y:401,width:820,height:17};
+const first={x:350,y:0,width:14,height:910},second={x:710,y:0,width:14,height:910};
+for(const [w,h,folds=[]] of [[320,568],[390,844],[568,320],[640,360],[872,420],[800,800],
+    [780,890,[first]],[820,824,[horizontal]],[1080,829,[first,second]],[1280,800],[800,1280]]){
+  for(const drive of [true,false]){
+    const l=studioLayout(w,h,insets,folds,drive);
+    assert(!l.tiny,w+' x '+h);
+    assert(l.hud.height>217 && l.hud.width>=242);
+    for(const p of [l.view,l.hud,l.pane]){
+      assert(p.x>=0 && p.y>=24 && p.x+p.width<=w+.01 && p.y+p.height<=h-15.99);
+      for(const f of folds)assert(p.x>=f.x+f.width||p.x+p.width<=f.x||p.y>=f.y+f.height||p.y+p.height<=f.y);
+    }
+  }
+}
+assert(studioLayout(192,211,insets,[],true).tiny);
+console.log('3D scene, audio, restoration and layout checks:',games.length,'games,',total,'stages, peak',peak,'commands');
+const golfInputs=[[[0,0]],[[0,2]],[[0,2]],[[0,2]],[[0,-4],[-14,0],[0,0]],[[-1,2]],[[0,2]],[[3,6]],[[-3,5]]];
+for(const [i,shots] of golfInputs.entries()){
+  const golf=create('chickGolf',i+1);
+  for(const [a,b] of shots) {
+    for(let k=0;k<Math.abs(a);k++)golf.action(a<0?0:4);
+    for(let k=0;k<Math.abs(b);k++)golf.action(b<0?1:3);
+    golf.action(2);run(golf,8);
+  }
+  assert(golf.s.end===1 && golf.s.master,'golf '+(i+1));
+}
+const miss=create('chickGolf');
+for(let i=0;i<8;i++){
+  miss.touch(.25,.1,0,0,0);miss.touch(.3,.22,.39,.12,2);run(miss,8);
+}
+assert.equal(miss.s.end,2);
+console.log('Golf: 9/9, strokes and limit passed');

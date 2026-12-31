@@ -10,7 +10,7 @@ const files=['ets/shell/AchievementModule.ets','ets/shell/GameModule.ets','ets/s
   'ets/shell/AchievementRegistry.ets','ets/shell/AchievementEngine.ets',pkg+'Play.ets',pkg+'Goals.ets',
   ...readdirSync(new URL(pkg+'rules',root)).filter(n=>n.endsWith('.ets')).map(n=>pkg+'rules/'+n),pkg+'Factory.ets'];
 const text=files.map(load).join('\n').replace(/^import [\s\S]*?;\s*$/gm,'').replace(/^export /gm,'');
-const api=runInNewContext(stripTypeScriptTypes(text)+'\n({createPlay,POCKET_MODULES,gameLogoPath,emptyAchievementState,applyAchievementEvent,achievementRegistryIssues,GAME_MODULES,resultEvent,achievementGroupsForState,achievementSummaryForState,normalizeAchievementState,ACHIEVEMENT_DEFINITIONS})');
+const api=runInNewContext(stripTypeScriptTypes(text)+'\n({createPlay,POCKET_MODULES,STUDIO_MODULES,gameLogoPath,emptyAchievementState,applyAchievementEvent,achievementRegistryIssues,GAME_MODULES,resultEvent,achievementGroupsForState,achievementSummaryForState,normalizeAchievementState,ACHIEVEMENT_DEFINITIONS})');
 const plain=o=>JSON.parse(JSON.stringify(o));
 const start=(id,level=1,seed=3214)=>{const g=api.createPlay(id);g.reset(level,seed);return g};
 const registered=api.POCKET_MODULES;
@@ -22,7 +22,7 @@ let checks=0;
 const badgeFiles=new Set();
 const tier=(state,id,suffix)=>state.progresses.find(p=>p.achievementId===id+'.'+suffix);
 const intro=api.achievementSummaryForState(api.emptyAchievementState());
-assert.equal(intro.total,37+registered.length*3);
+assert.equal(intro.total,37+(registered.length+api.STUDIO_MODULES.length)*3);
 
 for(const m of registered){
   const id=m.id;

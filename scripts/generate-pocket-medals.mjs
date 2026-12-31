@@ -4,7 +4,9 @@ const root = new URL('../entry/src/main/resources/rawfile/', import.meta.url);
 const badges = new URL('app/achievements/', root);
 const icons = new URL('gamesNext/pocket/logos/', root);
 const star = (x,y,s) => '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0-9L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3Z" fill="#FFD052" stroke="#80532C" stroke-width="2"/>';
-for (const name of readdirSync(icons).filter(n=>n.endsWith('.svg'))) {
+const studios = new URL('gamesNext/yard3d/icons/', root);
+const isGame = name => !name.startsWith('music') && !name.startsWith('silent');
+for (const name of readdirSync(icons).concat(readdirSync(studios).filter(isGame)).filter(n=>n.endsWith('.svg'))) {
   const file='ach_'+name.replace('.svg','').toLowerCase();
   const start=readFileSync(new URL(file+'.svg',badges),'utf8');
   const body=start.slice(start.indexOf('<g transform="translate(16 8)'),start.lastIndexOf('</g>'));

@@ -1,5 +1,6 @@
+import { StudioPage } from '../gamesNext/yard3d/StudioPage';
 import { PocketPage } from '../gamesNext/pocket/PocketPage';
-import { isPocketGame } from '../shell/GameRegistry';
+import { isPocketGame, isStudioGame } from '../shell/GameRegistry';
 import { OddYardPage } from '../gamesNext/oddYard/OddYardPage';
 import { StarPage } from '../gamesNext/starPop/StarPage';
 import { TenPage } from '../gamesNext/tenGarden/TenPage';
@@ -75,6 +76,7 @@ struct Index {
   @State activeGame: string = 'hub';
   @State bloomLinesExitRequest: number = 0;
   @State starPopExitRequest: number = 0;
+  @State studioExitRequest: number = 0;
   @State pocketExitRequest: number = 0;
   @State oddYardExitRequest: number = 0;
   @State tenGardenExitRequest: number = 0;
@@ -136,6 +138,10 @@ struct Index {
   }
 
   onBackPress(): boolean {
+    if (isStudioGame(this.activeGame)) {
+      this.studioExitRequest += 1;
+      return true;
+    }
     if (isPocketGame(this.activeGame)) {
       this.pocketExitRequest += 1;
       return true;
@@ -367,6 +373,18 @@ struct Index {
             recordScore: (boards: number) => this.recordGameResult('tenGarden', boards),
             updateSound: (enabled: boolean) => this.updateSound(enabled),
             reportAchievementEvent: (event: AchievementEvent) => this.reportAchievementEvent(event)
+          })
+        }
+      } else if (isStudioGame(this.activeGame)) {
+        GameSceneTransition({ role: 'game', sceneDirection: this.sceneDirection }) {
+          StudioPage({
+            gameId: this.activeGame, dark: this.isDarkMode(), soundEnabled: this.snapshot.soundEnabled,
+            collection: this.achievementState,
+            best: this.recordFor(this.activeGame).highScore,
+            exitRequest: this.studioExitRequest, exitToHub: () => this.closeGameAnimated(),
+            recordScore: (score: number) => this.recordGameResult(this.activeGame, score),
+            updateSound: (enabled: boolean) => this.updateSound(enabled),
+            report: (event: AchievementEvent) => this.reportAchievementEvent(event)
           })
         }
       } else if (isPocketGame(this.activeGame)) {
