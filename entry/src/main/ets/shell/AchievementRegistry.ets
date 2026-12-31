@@ -55,6 +55,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('mirrorPath', '镜子花房', '向阳花', '一缕晨光', '不超过六次调整就照到花。'),
   award('waterJugs', '双壶量水', '分毫不差', '量水能手', '不超过 10 步量出目标。'),
   award('patchwork', '花布铺砖', '新衣裁成', '一气呵成', '不用撤销也不拆片完成铺设。'),
+  award('magicSquare', '九宫和阵', '九宫圆满', '方寸有数', '不移动已放好的数字完成九宫。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 

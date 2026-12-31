@@ -41,6 +41,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('mirrorPath', '镜子花房', '推理', '光路', '转动镜面，把阳光送到花朵'),
   pocketModule('waterJugs', '双壶量水', '数字', '量水', '用两个水壶量出指定水量'),
   pocketModule('patchwork', '花布铺砖', '巧移', '铺砖', '用双格布片盖满图案'),
+  pocketModule('magicSquare', '九宫和阵', '数字', '幻方', '让每行、列和两条斜线都等于 15'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
