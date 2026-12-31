@@ -50,6 +50,7 @@ import { QuiltBlocks } from './rules/QuiltBlocks';
 import { KeyMaze } from './rules/KeyMaze';
 import { CatFence } from './rules/CatFence';
 import { PaperKite } from './rules/PaperKite';
+import { MeteorGuard } from './rules/MeteorGuard';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -104,6 +105,7 @@ export function createPlay(id: string): Play {
     case 'keyMaze': return new KeyMaze();
     case 'catFence': return new CatFence();
     case 'paperKite': return new PaperKite();
+    case 'meteorGuard': return new MeteorGuard();
     default: throw new Error('Unknown game ' + id);
   }
 }

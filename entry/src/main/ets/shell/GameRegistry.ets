@@ -57,6 +57,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('keyMaze', '钥匙迷宫', '巧移', '探路', '先拿钥匙，再穿过迷宫回家'),
   pocketModule('catFence', '猫咪围栏', '策略', '围堵', '轮流放下围栏，阻止小猫逃到边缘'),
   pocketModule('paperKite', '纸鸢躲雨', '街机', '躲避', '拖动风筝躲开雨团，撑过十五秒'),
+  pocketModule('meteorGuard', '小岛守卫', '街机', '拦截', '点击天空发射水珠，拦截落下的火种'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));

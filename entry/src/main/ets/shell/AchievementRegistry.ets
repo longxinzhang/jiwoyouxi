@@ -71,6 +71,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('keyMaze', '钥匙迷宫', '找到出口', '认路高手', '走到终点时不超过最短路 8 步。'),
   award('catFence', '猫咪围栏', '猫咪留下', '围栏师傅', '六手以内围住小猫。'),
   award('paperKite', '纸鸢躲雨', '雨过天晴', '风筝高手', '过关时还剩至少两次机会。'),
+  award('meteorGuard', '小岛守卫', '守护小岛', '水花连连', '漏接不超过一次并获胜。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 
