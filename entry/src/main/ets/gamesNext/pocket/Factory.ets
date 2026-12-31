@@ -37,6 +37,7 @@ import { Patchwork } from './rules/Patchwork';
 import { MagicSquare } from './rules/MagicSquare';
 import { MatchEquation } from './rules/MatchEquation';
 import { MentalDash } from './rules/MentalDash';
+import { ChangeShop } from './rules/ChangeShop';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -78,6 +79,7 @@ export function createPlay(id: string): Play {
     case 'magicSquare': return new MagicSquare();
     case 'matchEquation': return new MatchEquation();
     case 'mentalDash': return new MentalDash();
+    case 'changeShop': return new ChangeShop();
     default: throw new Error('Unknown game ' + id);
   }
 }

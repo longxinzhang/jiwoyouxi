@@ -44,6 +44,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('magicSquare', '九宫和阵', '数字', '幻方', '让每行、列和两条斜线都等于 15'),
   pocketModule('matchEquation', '火柴算式', '数字', '移火柴', '只动一根火柴让等式成立'),
   pocketModule('mentalDash', '口算小摊', '数字', '口算', '在沙漏流尽前算对十笔小账'),
+  pocketModule('changeShop', '找零铺子', '数字', '零钱', '用最少硬币找回正确的零钱'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
