@@ -26,6 +26,7 @@ import { PaddlePals } from './rules/PaddlePals';
 import { Burrow } from './rules/Burrow';
 import { EchoBeat } from './rules/EchoBeat';
 import { QuickCount } from './rules/QuickCount';
+import { InkMatch } from './rules/InkMatch';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -56,6 +57,7 @@ export function createPlay(id: string): Play {
     case 'burrow': return new Burrow();
     case 'echoBeat': return new EchoBeat();
     case 'quickCount': return new QuickCount();
+    case 'inkMatch': return new InkMatch();
     default: throw new Error('Unknown game ' + id);
   }
 }
