@@ -53,6 +53,7 @@ import { PaperKite } from './rules/PaperKite';
 import { MeteorGuard } from './rules/MeteorGuard';
 import { CreekFish } from './rules/CreekFish';
 import { TimeSense } from './rules/TimeSense';
+import { SunWheel } from './rules/SunWheel';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -110,6 +111,7 @@ export function createPlay(id: string): Play {
     case 'meteorGuard': return new MeteorGuard();
     case 'creekFish': return new CreekFish();
     case 'timeSense': return new TimeSense();
+    case 'sunWheel': return new SunWheel();
     default: throw new Error('Unknown game ' + id);
   }
 }
