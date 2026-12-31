@@ -62,6 +62,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('pieSlice', '分饼茶会', '分饼达人', '恰到好处', '六轮中最多调错一次。'),
   award('dropFour', '四子落棋', '四子同心', '先发制人', '自己落子不超过 12 次获胜。'),
   award('biscuit', '饼干争夺', '甜心胜手', '酥脆一口', '六口内赢下对局。'),
+  award('dicePicnic', '骰子野餐', '开席啦', '丰盛野餐', '结算得到至少 45 点。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 

@@ -41,6 +41,7 @@ import { ChangeShop } from './rules/ChangeShop';
 import { PieSlice } from './rules/PieSlice';
 import { DropFour } from './rules/DropFour';
 import { Biscuit } from './rules/Biscuit';
+import { DicePicnic } from './rules/DicePicnic';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -86,6 +87,7 @@ export function createPlay(id: string): Play {
     case 'pieSlice': return new PieSlice();
     case 'dropFour': return new DropFour();
     case 'biscuit': return new Biscuit();
+    case 'dicePicnic': return new DicePicnic();
     default: throw new Error('Unknown game ' + id);
   }
 }

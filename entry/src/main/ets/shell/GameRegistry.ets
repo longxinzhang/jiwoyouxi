@@ -48,6 +48,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('pieSlice', '分饼茶会', '数字', '分数', '把圆饼分到指定的比例'),
   pocketModule('dropFour', '四子落棋', '棋桌', '四连', '棋子自然下落，抢先连成四子'),
   pocketModule('biscuit', '饼干争夺', '策略', '策略', '咬掉饼干，让电脑留下苦角'),
+  pocketModule('dicePicnic', '骰子野餐', '棋桌', '掷骰', '保留想要的点数，完成五张订单'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
