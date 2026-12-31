@@ -4,6 +4,7 @@ import { ThreadArt } from './rules/ThreadArt';
 import { TentGrove } from './rules/TentGrove';
 import { FloralCode } from './rules/FloralCode';
 import { CanalSpin } from './rules/CanalSpin';
+import { TwentyFour } from './rules/TwentyFour';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -12,6 +13,7 @@ export function createPlay(id: string): Play {
     case 'tentGrove': return new TentGrove();
     case 'floralCode': return new FloralCode();
     case 'canalSpin': return new CanalSpin();
+    case 'twentyFour': return new TwentyFour();
     default: throw new Error('Unknown game ' + id);
   }
 }

@@ -11,6 +11,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('tentGrove', '林间露营', '推理', '扎营', '给每棵树留一顶帐篷'),
   pocketModule('floralCode', '花束配方', '推理', '推断', '用花店的反馈推断花材和顺序'),
   pocketModule('canalSpin', '风车水渠', '推理', '接水', '转动水渠，让清水流遍农田'),
+  pocketModule('twentyFour', '巧算廿四', '推理', '算术', '用完四张牌，算出二十四'),
 ];
 
 export function isPocketGame(id: string): boolean {
