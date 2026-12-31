@@ -16,6 +16,7 @@ import { FlipPond } from './rules/FlipPond';
 import { PegHill } from './rules/PegHill';
 import { TwigTake } from './rules/TwigTake';
 import { SeedSow } from './rules/SeedSow';
+import { QueenRoost } from './rules/QueenRoost';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -36,6 +37,7 @@ export function createPlay(id: string): Play {
     case 'pegHill': return new PegHill();
     case 'twigTake': return new TwigTake();
     case 'seedSow': return new SeedSow();
+    case 'queenRoost': return new QueenRoost();
     default: throw new Error('Unknown game ' + id);
   }
 }
