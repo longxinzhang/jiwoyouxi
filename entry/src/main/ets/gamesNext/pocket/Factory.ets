@@ -12,6 +12,7 @@ import { JuiceSort } from './rules/JuiceSort';
 import { RingTower } from './rules/RingTower';
 import { TileTrail } from './rules/TileTrail';
 import { FenceDuel } from './rules/FenceDuel';
+import { FlipPond } from './rules/FlipPond';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -28,6 +29,7 @@ export function createPlay(id: string): Play {
     case 'ringTower': return new RingTower();
     case 'tileTrail': return new TileTrail();
     case 'fenceDuel': return new FenceDuel();
+    case 'flipPond': return new FlipPond();
     default: throw new Error('Unknown game ' + id);
   }
 }
