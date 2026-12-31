@@ -27,6 +27,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('bambooLift', '竹楼叠叠', '街机', '叠楼', '抓准时机，把竹屋一层层搭高'),
   pocketModule('meadowRun', '草坡飞跑', '街机', '跳跃', '小鸡跑呀跑，跳过沿途的石头'),
   pocketModule('fruitRain', '落果小篮', '街机', '接物', '拖动篮子接鲜果，闪开落石'),
+  pocketModule('sproutSnake', '豆苗小蛇', '街机', '贪吃蛇', '绕开墙壁和尾巴，多吃几粒豆子'),
 ];
 
 export function isPocketGame(id: string): boolean {
