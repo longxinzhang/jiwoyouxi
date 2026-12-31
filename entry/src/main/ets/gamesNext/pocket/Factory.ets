@@ -43,6 +43,7 @@ import { DropFour } from './rules/DropFour';
 import { Biscuit } from './rules/Biscuit';
 import { DicePicnic } from './rules/DicePicnic';
 import { FrogSwap } from './rules/FrogSwap';
+import { HikeBag } from './rules/HikeBag';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -90,6 +91,7 @@ export function createPlay(id: string): Play {
     case 'biscuit': return new Biscuit();
     case 'dicePicnic': return new DicePicnic();
     case 'frogSwap': return new FrogSwap();
+    case 'hikeBag': return new HikeBag();
     default: throw new Error('Unknown game ' + id);
   }
 }

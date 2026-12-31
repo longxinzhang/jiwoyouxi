@@ -64,6 +64,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('biscuit', '饼干争夺', '甜心胜手', '酥脆一口', '六口内赢下对局。'),
   award('dicePicnic', '骰子野餐', '开席啦', '丰盛野餐', '结算得到至少 45 点。'),
   award('frogSwap', '青蛙换岸', '换岸成功', '步步向前', '不用撤销完成换岸。'),
+  award('hikeBag', '远足背包', '准备出发', '轻装上阵', '首次提交就达到最高价值。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 
