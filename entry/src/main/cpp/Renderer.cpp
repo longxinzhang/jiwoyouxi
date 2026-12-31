@@ -55,8 +55,11 @@ void main(){
   float edge=pow(clamp(1.-dot(V,N),0.,1.),3.);
   vec3 c=tint.rgb;
   int style=int(tint.a+.5);
-  if(style==1){
-    float warp=stripe(local.x*2.65+.18*local.z,.066);
+  if(style==11){
+    float checks=stripe(local.x*6.6+1.22*local.z,.061)+stripe(local.y*5.7+local.z*2.1,.068);
+    c=mix(c,vec3(1.,.48,.56),checks*.315);
+  }else if(style==1){
+    float warp=stripe(local.x*2.65+.18*local.z,.061);
     float weft=stripe(local.y*2.65+.2*local.x,.066);
     c=mix(c,vec3(.99,.45,.55),.34*warp+.29*weft);
   }else if(style==2) {
@@ -75,7 +78,42 @@ void main(){
   vec3 light=mix(vec3(.46,.43,.52),warm*1.09,smoothstep(.08,.97,diffuse));
   vec3 lit=c*light*(.96+.07*N.y)+.10*spec*warm;
   lit+=vec3(.12,.13,.16)*edge+vec3(.035,.025,.018);
-  lit*=1.-night*.17;
+  if(style==10 || style==11 || style==12 || style==14 || style==1){
+    // Soft key, cool fill and a warm back rim on the character's materials.
+    vec3 source=normalize(vec3(.87,.64,.53));
+    float key=dot(N,source)*.5+.5;
+    float rim=clamp(1.-dot(N,V),0.,1.);
+    vec3 front=mix(vec3(.48,.46,.59),vec3(1.08,1.,.92),smoothstep(.13,1.,key));
+    vec3 bounce=vec3(.15,.055,.028)*max(-N.y,0.);
+    float lip=smoothstep(.0,1.,dot(N,normalize(vec3(-.7,.5,-.9))));
+    lit=c*(front+bounce)+.24*lip*vec3(.68,.8,1.)+vec3(.72,.82,1.)*pow(rim,5.)*.31;
+    if(style==10)lit+=vec3(.077,.053,.036)*smoothstep(.28,.91,key);
+    if(style==14)lit+=vec3(.195,.168,.14)*spec;
+    if(style==12)lit*=1.-.33*smoothstep(-.28,.04,local.y);
+    if(style==1&&kind==9){
+      lit*=1.-.29*smoothstep(.23,.98,local.y);
+      lit*=.46+.54*smoothstep(-.984,-.93,local.y);
+    }
+  }
+  lit*=1.-night*.14;
+  if(style==13){
+    float h=smoothstep(-1.,4.,position.y);
+    vec3 high=mix(vec3(.57,.61,.74),vec3(.13,.17,.26),night);
+    vec3 low=mix(vec3(.94,.827,.77),vec3(.38,.38,.48),night);
+    lit=mix(low,high,h)-.055*length(position.xz)*.32;
+    lit+=vec3(.143,.092,.047)*smoothstep(-2.,1.,position.x)*exp(-abs(position.y));
+  }
+  if(style==15){
+    float u=position.x+.21*sin(position.z*2.);
+    float v=position.z+.103*sin(position.x*3.);
+    float wave=sin(v*14.+sin(u*3.14)*2.)*.5+.5;
+    lit=mix(c*.93,c*1.03,wave*.48);
+    lit+=vec3(.081,.12,.12)*smoothstep(.92,.985,wave)*smoothstep(.55,.94,sin(u*4.));
+    lit*=1.-.31*night;
+  }else if(style==17){
+    float flow=.5+.5*sin(.54*position.x+cos(position.z*.61));
+    lit=mix(c,sky,.55+.135*flow)*(.95-.16*night);
+  }
   if(style==3)lit=c*1.13;
   if(style==9)lit=c*(.76+.42*abs(dot(V,N)));
   if(style==8)lit=mix(c,sky,smoothstep(-.1,.6,local.y));
@@ -155,7 +193,7 @@ void Renderer::resize(int w,int h){
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
     glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,color,0);
     glBindRenderbuffer(GL_RENDERBUFFER,depth);
-    glRenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH_COMPONENT16,w,h);
+    glRenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH_COMPONENT24,w,h);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER,depth);
 }
 bool Renderer::render(const std::vector<float>& data){
@@ -184,12 +222,14 @@ bool Renderer::render(const std::vector<float>& data){
         const float* p=a+k;int shape=int(p[0]);
         const M m=at({p[1],p[2],p[3]})*euler(p[7],p[8],p[9])*scale({p[4],p[5],p[6]});
         if(shape==20)chicken(world,m,int(p[10]),p[11],a[7]);
-        else if(shape==21)cart(world,m,std::clamp(int(p[10]),0,3),p[11],a[7]);
+        else if(shape==21)cart(world,m,std::clamp(int(p[10]),0,3),p[11],a[7],p[9]);
         else if(shape>=0&&shape<COUNT)world.put(shape,m,uint32_t(p[10]),int(p[11]));
     }
     glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);
     glDisable(GL_CULL_FACE);glDisable(GL_BLEND);
-    for(int k=0;k<COUNT;k++){
+    // Draw opaque sculpted meshes first and leave shadows and glass to the end.
+    for(int order=0;order<COUNT;order++){
+        const int k=(order+GLASS+1)%COUNT;
         if(k==SHADE){
             glDepthMask(GL_FALSE);glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
         }

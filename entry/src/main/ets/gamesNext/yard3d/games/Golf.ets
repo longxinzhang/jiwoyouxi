@@ -128,9 +128,19 @@ export class Golf extends Studio {
     if(g.aspect>1.23){
       g.camera(10.7,13.8,0,0,0,0,-Math.max(6.08,11.4/g.aspect),0xC1E6ED);
     }else{
-      g.camera(0,13.8,10.7,0,0,.02,-Math.max(9.34,7.56/g.aspect),0xC1E6ED);
+      g.camera(0,13.8,g.aspect<.7?8.65:10.7,0,0,.02,-Math.max(9.34,7.56/g.aspect),0xC1E6ED);
     }
-    g.box(0,-.68,0,35,.16,35,winter?0x57ACBD:0x84CCCF,0,7);
+    g.box(0,-.68,0,35,.16,35,winter?0x57ACBD:0x73BEBE,0,15);
+    for(let k=0;k<16;k++){
+      const x=Math.cos(k*2.7)*3.24;
+      const z=(k%2?1:-1)*(6.11+.52*(k%4));
+      const r=.233+.09*Math.cos(k*2.24);
+      g.part(2,x,-.468,z,r,.028,r,0x4EAA79);
+      if(k%3===0){
+        for(let j=0;j<5;j++)g.ball(x+.091*Math.cos(j*1.257),-.397,z+.091*Math.sin(j*1.257),.074,0xFFF2E6);
+        g.ball(x,-.354,z,.063,0xF8CB62);
+      }
+    }
     g.box(0,-.33,0,3.48,.325,5.45,0xBE874E,0,5);
     g.box(0,-.07,0,3.27,.07,5.28,winter?0x74BF9C:0x9AD469,0,4);
     for(const f of [-1,1]){
@@ -138,9 +148,9 @@ export class Golf extends Studio {
       g.box(0,.09,f*5.09,3.22,.15,.14,0xFADA93,0,5);
       for(let k=0;k<6;k++){
         const z=k*2.3-5.5;
-        const x=f*(4.32+.54*Math.sin(k*5+this.stage));
+        const x=f*(4.52+.32*Math.sin(k*5+this.stage)+(g.aspect>1.23&&f>0?.58:0));
         g.part(2,x,-.36,z,1.23,.27,1.2,0x6C9D56);
-        g.tree(x,-.08,z,.85+.2*Math.cos(k*3.3), (k+this.stage)%3);
+        g.tree(x,-.08,z,(g.aspect>1.23&&f>0?.59:.82)+.146*Math.cos(k*3.3), (k+this.stage)%3);
       }
     }
     for(let i=0;i<c.pools.length;i+=3){
@@ -157,7 +167,7 @@ export class Golf extends Studio {
     }
     g.part(2,c.x,.021,c.z,.34,.021,.34,0xFFF7E1);
     g.part(2,c.x,.039,c.z,.272,.015,.272,0x223B37);
-    g.flag(c.x,.032,c.z,1.08,0xDC4E42);
+    g.flag(c.x,.032,c.z,1.08,0xDC4E42,g.aspect>1.23);
     const x=s.phase?a[6]:a[0],z=s.phase?a[7]:a[1];
     const side=x>1?1:-1;
     const bx=x+.63*side,bz=z+.055;

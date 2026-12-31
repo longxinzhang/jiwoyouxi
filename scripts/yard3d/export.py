@@ -13,8 +13,9 @@ with tempfile.TemporaryDirectory() as tmp:
 def read(fmt):
     n, = struct.unpack("<I",stream.read(4))
     return list(struct.iter_unpack("<"+fmt,stream.read(n*struct.calcsize("<"+fmt))))
-meshes = [(read("6f"),read("H")) for _ in range(12)]
-poses = [[read("20f") for _ in range(12)] for _ in range(8)]
+count,=struct.unpack('<I',stream.read(4))
+meshes = [(read("6f"),read("H")) for _ in range(count)]
+poses = [[read("20f") for _ in range(count)] for _ in range(8)]
 assert stream.read()==b''
 data=bytearray()
 g=dict(asset=dict(version='2.0',generator='Chicken Coop / Yard3D'),scene=0,scenes=[],nodes=[],meshes=[],
@@ -54,7 +55,7 @@ for pose,groups in enumerate(poses):
             key=item[16:]
             if key not in mat_ids:
                 base=dict(roughnessFactor=.73,metallicFactor=0.)
-                if key[-1]==1:base.update(baseColorTexture=dict(index=0))
+                if key[-1] in (1,11):base.update(baseColorTexture=dict(index=0))
                 else:base.update(baseColorFactor=[pow(c,2.2) for c in key[:3]]+[1.])
                 mat_ids[key]=len(g['materials'])
                 g['materials'].append(dict(pbrMetallicRoughness=base,doubleSided=True))

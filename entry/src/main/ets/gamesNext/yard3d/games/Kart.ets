@@ -195,7 +195,33 @@ export class Kart extends Studio {
     for(let j=0;j<14;j++)for(let k=0;k<2;k++){
       g.box(start.x-3.25+j*.5,.024,start.z-.25+k*.5,.25,.01,.25,(j+k)%2?0x322841:0xFFF7DE);
     }
-    for(let i=0;i<7;i++)g.cloud(-47+i*15,7+2*Math.sin(i),-44,3);
+    this.hills(g);
+  }
+  private hills(g:Scene):void {
+    // Ring the circuit rather than attaching cloud props to the moving camera.
+    for(let i=0;i<18;i++){
+      const a=i*Math.PI/9;
+      const r=[44,47,52,49,50,55][this.stage]+(i%3)*2;
+      const x=Math.sin(a)*r,z=Math.cos(a)*r;
+      const height=4.2+Math.sin(i*4)*2.4;
+      g.part(5,x,-1.38,z,10.7,height,11.4,this.stage===4?0xC5EAF5:i%2?0x518F76:0x74B387);
+      if(i%3!==0)g.cloud(x,6+.98*Math.sin(i*3.14+2),z,2.76);
+    }
+    const start=this.route.nodes[0];
+    const yaw=start.yaw;
+    for(const f of [-1,1]){
+      const x=start.x-start.dz*f*4.13,z=start.z+start.dx*f*4.13;
+      g.box(x,2.6,z,.16,2.62,.23,0x35736A,yaw);
+      g.box(x,.48,z,.39,.53,.45,0xFFEAB4,yaw);
+      g.ball(x,5.71,z,.243,0xFFCE52);
+    }
+    g.box(start.x,5.08,start.z,4.32,.452,.23,0x247871,yaw);
+    for(let j=-8;j<=8;j++){
+      for(let k=0;k<2;k++){
+        const x=start.x-start.dz*j*.43,z=start.z+start.dx*j*.43;
+        g.box(x,4.87+k*.422,z,.219,.209,.25,(k+j)%2?0xFFF0C6:0x243340,yaw);
+      }
+    }
   }
   private pickups(g:Scene):void {
     const s=this.s,a=s.state;
@@ -212,19 +238,20 @@ export class Kart extends Studio {
       }else{
         const y=1.12+.12*Math.sin(g.time*4+i);
         g.shadow(p.x,.015,p.z,.56);
-        g.part(4,p.x,y,p.z,.52,.66,.52,0xFFC04A,3,p.yaw,1.57);
-        for(const f of [-1,1])g.part(1,p.x+f*p.dz*.021,y+f*.122,p.z-f*p.dx*.021,.083,.182,.063,0xFFE357,3,p.yaw,0,-.49);
+        g.part(4,p.x,y,p.z,.55,.62,.55,0xFFC04A,3,p.yaw,1.57);
+        for(const f of [-1,1])g.part(1,p.x+f*p.dz*.017,y+f*.126,p.z-f*p.dx*.017,.069,.184,.064,0xFFDF36,3,p.yaw,0,-.61);
+        g.box(p.x,y,p.z,.15,.049,.08,0xFFDF36,p.yaw,3);
       }
     }
   }
   draw(g:Scene):void {
     const s=this.s,a=s.state;
     const p=this.route.sample(a[0],a[2]);
-    const f=this.route.sample(a[0]+3.3,a[2]*.7);
+    const f=this.route.sample(a[0]+3.52,a[2]*.7);
     const boost=a[4]>0;
-    const back=g.aspect<1.27?6.15:g.aspect>1.68?4.88:5.24;
-    g.camera(p.x-back*p.dx,3.12,p.z-back*p.dz,f.x,.49,f.z,
-      .89+(boost?.052:0)+Math.max(0,1.3-g.aspect)*.29,0xA5D8F3);
+    const back=g.aspect<1.27?6.15:g.aspect>1.68?5.04:5.56;
+    g.camera(p.x-back*p.dx,3.75,p.z-back*p.dz,f.x,.593,f.z,
+      .852+(boost?.052:0)+Math.max(0,1.3-g.aspect)*.29,0xA5D8F3);
     this.course(g,p);
     this.pickups(g);
     for(let i=0;i<3;i++){
@@ -236,10 +263,10 @@ export class Kart extends Studio {
     const drift=Math.sin(a[5]*Math.PI/1.17)*Math.sign(this.route.bend(a[0]));
     const lean=LANE[s.selected]-a[2];
     g.shadow(p.x,.018,p.z,1.17);
-    g.part(21,p.x,.052,p.z,.98,.98,.98,0,-a[0]*5,p.yaw-drift*.5-lean*.105,0,-.048*lean);
+    g.part(21,p.x,.052,p.z,.98,.98,.98,0,-a[0]*5,p.yaw-drift*.5-lean*.105,0,-.048*lean+.054*drift);
     for(const sign of [-1,1]){
       if(boost||a[5]>0)for(let j=0;j<4;j++){
-        const z=.69+j*.285+.15*Math.sin(g.time*27+j);
+        const z=.99+j*.285+.15*Math.sin(g.time*27+j);
         g.ball(p.x-p.dx*z+sign*p.dz*.42,.258,p.z-p.dz*z-sign*p.dx*.42,
           (.164-j*.031)*(boost?1:.6),boost?(j%2?0x6FE2FA:0xFFFDF2):0xFFC448);
       }

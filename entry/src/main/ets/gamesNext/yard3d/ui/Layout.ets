@@ -41,7 +41,7 @@ export function studioLayout(w:number,h:number,insets:YardInsets,folds:YardCreas
   const left=rect(c.x+edge,c.y+c.height-up-key*2.12,key*2+10,key*2.12);
   const right=rect(d.x+d.width-edge-key*2.25-9,d.y+d.height-up-key*2.12,key*2.25+9,key*2.12);
   const bank=bottom.length===3?bottom[1]:bottom.slice().sort((u:YardRect,v:YardRect)=>v.width-u.width)[0];
-  const dockW=Math.min(544,bank.width-2*gap);
+  const dockW=Math.min(bank.width>=915?624:544,bank.width-2*gap);
   const dockH=bank.width>=460&&h>400?62:52;
   const foot=Math.min(31,Math.max(11,h*.034));
   const dock=rect(bank.x+(bank.width-dockW)/2,bank.y+bank.height-foot-dockH,dockW,dockH);

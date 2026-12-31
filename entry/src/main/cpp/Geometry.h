@@ -43,7 +43,7 @@ inline M link(V start,V end,float radius) {
     return M::frame(x*radius,d*.5f,x.cross(u)*radius,(start+end)*.5f);
 }
 inline M camera(V eye,V aim,float fov,float aspect) {
-    const float near=.055f,far=170.f;
+    const float near=.29f,far=170.f;
     V z=(eye-aim).unit(),x=V{0,1,0}.cross(z).unit(),y=z.cross(x);
     M view={{x.x,y.x,z.x,0,x.y,y.y,z.y,0,x.z,y.z,z.z,0,-x.dot(eye),-y.dot(eye),-z.dot(eye),1}};
     if(fov<0) {
@@ -67,8 +67,9 @@ struct Mesh {
         }
     }
 };
-enum Shape { BALL, BOX, CYL, CONE, TORUS, PEBBLE, EYE, BILL, FEATHER, SHIRT, SHADE, GLASS, COUNT };
-enum Finish { MATTE, CHECK, FABRIC, GLOW, GRASS, WOOD, ROAD, TILE, SKY };
+enum Shape { BALL, BOX, CYL, CONE, TORUS, PEBBLE, EYE, BILL, FEATHER, SHIRT, SHADE, GLASS, HEAD, PALM, PANTS, SOLE, SNEAKER,
+    BROW, BEAK, BEAKLINE, MANDIBLE, SLEEVE, POCKET, CUFFARM, LAPEL, HULL, COUNT };
+enum Finish { MATTE, CHECK, FABRIC, GLOW, GRASS, WOOD, ROAD, TILE, SKY, HANDLE, PORCELAIN, STITCH, COTTON, STUDIO, LEATHER, WATER, SEAM };
 inline Mesh ellipsoid(int slices,int stacks,float start=-PI*.5f,float end=PI*.5f) {
     Mesh m;
     for(int y=0;y<=stacks;y++) {
@@ -116,9 +117,11 @@ inline Mesh lathe(int type) {
     }
     m.patch(n,8,0);return m;
 }
+Mesh sculptMesh(int kind);
 inline Mesh buildMesh(int shape) {
+    if(shape>=HEAD||shape==SHIRT)return sculptMesh(shape);
     if(shape==BOX)return roundedBox();
-    if(shape==CYL||shape==CONE||shape==SHIRT)return lathe(shape);
+    if(shape==CYL||shape==CONE)return lathe(shape);
     if(shape==EYE)return ellipsoid(24,10,-PI*.5f,.015f);
     if(shape==PEBBLE)return ellipsoid(10,7);
     if(shape==BALL||shape==GLASS)return ellipsoid(26,18);

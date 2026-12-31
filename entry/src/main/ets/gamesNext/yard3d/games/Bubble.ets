@@ -137,8 +137,8 @@ export class Bubble extends Studio {
     for(let k=0;k<16;k++){
       const d=k*5-8;
       if(d<z-3||d>z+46)continue;
-      const sign=k%2===0?1:-1;
-      g.cloud(sign*(8+Math.sin(k*7)*2)+.44*Math.sin(g.time+k),-2.4+Math.cos(k*2.2)*2,-d,1.6);
+      const sign:number=k%2===0?1:-1;
+      g.cloud(-sign*(7+Math.sin(k*7)*2)+.44*Math.sin(g.time+k),-3.76+Math.cos(k*2.2)*1.2,-d,1.54);
       if(k%3!==1){
         const b=sign*10.6+this.center(d);
         g.part(3,b,-5.3,-d,3.1,3.6,3.1,0x9E7E76,0,0,3.14);
@@ -175,7 +175,7 @@ export class Bubble extends Studio {
       }
     }
     for(const side of [-1,1]){
-      if(z<this.mid+1.3)g.flag(this.center(this.mid)+side*2.55-.112,this.height(this.mid),-this.mid,
+      if(z<this.mid+1.3)g.flag(this.center(this.mid)+side*2.444,this.height(this.mid),-this.mid,
         1.18,a[6]?0x76DE79:0x4375CC);
       g.part(2,this.center(finish)+side*2.43,this.height(finish)+1.6,-finish,.125,1.6,.125,0xF5A742);
     }

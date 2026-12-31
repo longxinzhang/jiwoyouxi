@@ -265,3 +265,26 @@ assert(roll.s.state[3]>0);
 roll.cancel();run(roll,2);
 assert(roll.s.state[3]<.01);
 console.log('Continuous steering, lateral hold, braking and thumb release passed');
+
+for(const aspect of [.47,.99,1.45,2.22]){
+  const pan=create('nightBistro');
+  scene(pan,aspect);
+  const tap=(x,y,z)=>{
+    pan.touch(.5+x/(aspect*pan.span),.5-((y-1.8)*.918-(z-.25)*.397)/pan.span,0,0,2);
+  };
+  tap(-1.48,pan.rackY+.16,pan.rackZ);
+  assert.equal(pan.s.selected,0);
+  run(pan,1.59);
+  tap(-1.1,1.56,1.49);assert.equal(pan.s.state[2],1);
+  tap(1.1,1.35,1.49);assert.equal(pan.s.moves,1);
+  const sc=new Scene();
+  const box=studioLayout(900,403,insets,[],false).frame;
+  sc.begin(900/403,2,false,1440);
+  sc.frame(box.x,box.y,box.width,box.height,900,403);
+  pan.draw(sc);
+  const world=sc.finish();
+  assert.equal(world[12],22);
+  assert(Math.abs(world[14]*403-box.height)<.001);
+  assert.equal(sc.aspect,box.width/box.height);
+}
+console.log('Kitchen: tap ingredients, pan and plate across four frame shapes passed');

@@ -137,11 +137,11 @@ export class Lens extends Studio {
     if(joined&&this.s.phase!==2)g.ball(px,y+.49,pz,.128,0x8CFFBC);
   }
   private scenery(g:Scene):void {
-    g.box(0,-5.11,0,60,.16,60,g.dark?0x405671:0x92C5CA,0,7);
+    g.box(0,-5.11,0,60,.16,60,g.dark?0x405671:0x92C5CA,0,17);
     for(let i=0;i<8;i++){
       const a=QUARTER*i+.26*this.stage;
       const x=Math.sin(a)*9.35,z=Math.cos(a)*9.35;
-      g.part(2,x,-3.65,z,1.67,1.41,1.67,HUES[(i+this.stage)%5]);
+      g.part(3,x,-4.24,z,1.67,1.98,1.67,HUES[(i+this.stage)%5],0,0,Math.PI);
       g.part(2,x,-2.3,z,1.81,.12,1.81,0xFFD897);
       g.tree(x,-2.18,z,.94,i%3);
       g.cloud(.81*x,-3.6+.52*Math.sin(g.time*.56+i),.81*z,1.46);

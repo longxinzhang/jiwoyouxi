@@ -14,7 +14,21 @@ const GLAZE:number[]=[0x68B9A0,0xEA956E,0xF6C154,0x819FCA,0xD37A6E];
 export class Bistro extends Studio {
   id:string='nightBistro';
   names:string[]=['今晚开张','米香小馆','港口晚风','双人夜宵','深巷食客','雨夜招牌','星空露台','长街灯会','满座之夜'];
-  help:string='按订单从左到右选择食材。火候条变绿就点起锅，装齐后点上菜。绿条前半段起锅可拿额外小费，连续准时上菜可以增加连单奖励。过火只损失锅里的食材，已装盘的还在。第一份食材下锅才开始倒计时。';
+  help:string='按订单从左到右选择食材，点食材盘或底部按钮都可以。火候条变绿就点起锅，装齐后点上菜。绿条前半段起锅可拿额外小费，连续准时上菜可以增加连单奖励。过火只损失锅里的食材，已装盘的还在。也可以直接点锅起锅、点盘上菜。第一份食材下锅才开始倒计时。';
+  private aspect:number=1;
+  private span:number=5;
+  private rackY:number=0;
+  private rackZ:number=0;
+  // Orthographic hit test in the same camera frame used to draw the kitchen.
+  touch(x:number,y:number,dx:number,dy:number,event:number):void {
+    if(event!==2||Math.abs(dx)+Math.abs(dy)>.049||this.s.end)return;
+    const wx=(x-.5)*this.span*this.aspect,wy=(.5-y)*this.span;
+    const target=(this.rackY+.12-1.8)*.918-(this.rackZ-.25)*.397;
+    if(Math.abs(wy-target)<.44){
+      const i=Math.round(wx/1.48)+1;
+      if(i>=0&&i<3&&Math.abs(wx-(i-1)*1.48)<.71)this.action(i===2?3:i);
+    }else if(Math.abs(wy+.91)<.54&&Math.abs(wx)<2.06)this.action(wx<0?2:4);
+  }
   private get index():number {return this.s.objects[Math.min(this.s.moves,this.s.objects.length-1)];}
   private get recipe():number[] {return RECIPES[this.index];}
   private get window():number{return 2.23-.12*this.stage;}
@@ -131,7 +145,12 @@ export class Bistro extends Studio {
     const c=GLAZE[this.stage%GLAZE.length];
     const wood=g.dark?0x794441:0xAA5C3E;
     g.box(0,-.3,0,13,.29,10,0x884D3F,0,7);
-    g.box(0,2.44,-2.25,10,3.8,.15,g.dark?0x443856:0xDA915F,0,5);
+    g.box(0,2.44,-2.25,16,8.1,.15,g.dark?0x443856:0xDA915F,0,5);
+    for(let i=-5;i<=5;i++){
+      g.box(i*.86,4.8+.076*Math.cos(i*1.57),-1.62,.407,.644,.093,
+        i%2===0?0xE88252:0xD25A46,0,2);
+      g.part(2,i*.86,4.52+.076*Math.cos(i*1.57),-1.512,.134,.029,.134,0xFFE9AE,0,0,1.57);
+    }
     g.box(0,2.62,-2.02,2.08,1.34,.076,wood);
     g.box(0,2.66,-1.908,1.94,1.18,.063,0x343E63);
     g.ball(1.02,3.15,-1.82,.273,0xFFD998);
@@ -165,9 +184,21 @@ export class Bistro extends Studio {
   }
   draw(g:Scene):void {
     const s=this.s,a=s.state;
-    g.camera(0,5.41,8.6,0,1.8,.25,-Math.max(4.68,5.36/g.aspect),0x565876);
+    this.aspect=g.aspect;this.span=Math.max(5.12,5.36/g.aspect);
+    this.rackZ=3.15;
+    this.rackY=this.span>7?.36:.823;
+    g.camera(0,5.41,8.6,0,1.8,.25,-this.span,0x565876);
     this.room(g);
     const service=a[6]>0;
+    g.box(0,this.rackY-.096,this.rackZ,3.22,.087,.591,0xA15738,0,5);
+    for(let j=0;j<3;j++){
+      const x=(j-1)*1.48;
+      const active=s.selected<0&&a[2]<this.recipe.length&&this.recipe[a[2]]===j;
+      g.part(2,x,this.rackY+.043,this.rackZ,.607,.057,.472,active?0xFFD14D:0x8EC4B3);
+      g.part(2,x,this.rackY+.087,this.rackZ,.527,.044,.406,0xFFF0DB);
+      this.food(g,j,x,this.rackY+.142,this.rackZ,.85,false);
+      if(active)g.part(4,x,this.rackY+.135,this.rackZ,.66,.304,.511,0xFFCB48,3);
+    }
     const busy=s.selected>=0;
     g.bird(0,.625,-.102,1.01,service?.3:-.17,service?5:7,busy?Math.sin(g.time*7):Math.cos(g.time*2)*.29);
     const panX=-1.09,panZ=1.48;
@@ -191,6 +222,6 @@ export class Bistro extends Studio {
       this.food(g,this.recipe[i],1.11+(this.recipe.length===1?0:i===0?-.355:i===1?.35:0),
         1.355,panZ+(i===2?.39:this.recipe.length>2?-.213:0),this.recipe.length===1?1.28:.77,true);
     }
-    for(let i=0;i<Math.min(5,a[4]);i++)g.star(-.95+i*.48,.78,2.65,.179);
+    for(let i=0;i<Math.min(5,a[4]);i++)g.star(-.95+i*.48,.925,2.65,.12);
   }
 }

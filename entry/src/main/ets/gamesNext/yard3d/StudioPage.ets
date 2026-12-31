@@ -124,7 +124,8 @@ export struct StudioPage {
     this.cancel();
     if(!modeChange&&this.page==='play'&&this.game.active()&&
       (n.view.width!==this.layout.view.width||n.view.height!==this.layout.view.height||
-        n.pane.x!==this.layout.pane.x||n.pane.y!==this.layout.pane.y))this.suspend();
+        n.pane.x!==this.layout.pane.x||n.pane.y!==this.layout.pane.y||
+        n.pane.width!==this.layout.pane.width||n.pane.height!==this.layout.pane.height))this.suspend();
     this.layout=n;
     this.refreshClock();
     this.draw();
@@ -225,7 +226,7 @@ export struct StudioPage {
     const surface=this.nativeStage;
     if(!surface||!this.ready||this.disposed||this.layout.tiny||this.graphicsError)return;
     const v=this.layout.view;
-    this.scene.begin(v.width/Math.max(1,v.height),this.t,this.dark,this.efficient||this.slow>20?930:1440);
+    this.scene.begin(v.width/Math.max(1,v.height),this.t,this.dark,this.efficient||this.slow>20?930:this.page==='model'?1940:1440);
     const f=this.layout.frame;
     this.scene.frame(f.x,f.y,f.width,f.height,v.width,v.height);
     if(this.page==='model')this.scene.showcase(this.modelAngle,this.pose);
@@ -306,7 +307,9 @@ export struct StudioPage {
     else{
       const size=this.layout.view;
       const sensitivity=this.game.landscape?Math.min(1.9,size.width/560):1;
-      this.game.touch(x,y,(x-this.startX)*Math.max(1,sensitivity),y-this.startY,begin?0:done?2:1);
+      const f=this.layout.frame;
+      this.game.touch((item.x-f.x)/f.width,(item.y-f.y)/f.height,
+        (x-this.startX)*Math.max(1,sensitivity),y-this.startY,begin?0:done?2:1);
     }
     if(done)this.touchId=-1;
     this.update();

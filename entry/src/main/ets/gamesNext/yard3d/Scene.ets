@@ -94,20 +94,23 @@ export class Scene {
     this.part(5,x,y,z,r*.49,r*.49,r*.38,0xFFDF52);
   }
 
-  flag(x: number,y: number,z: number,scale: number,color: number): void {
+  flag(x: number,y: number,z: number,scale: number,color: number,sideways:boolean=false): void {
     this.part(2,x,y+.8*scale,z,.025*scale,.8*scale,.025*scale,0xFFF6D4);
-    this.box(x+.31*scale,y+1.39*scale,z,.31*scale,.18*scale,.04*scale,color);
+    if(sideways)this.box(x,y+1.39*scale,z-.31*scale,.04*scale,.18*scale,.31*scale,color);
+    else this.box(x+.31*scale,y+1.39*scale,z,.31*scale,.18*scale,.04*scale,color);
     this.ball(x,y+1.64*scale,z,.067*scale,0xFFD352);
   }
 
   showcase(angle: number, pose: number): void {
     const k=1/Math.min(this.aspect/.61,1);
-    this.camera(0,1.49,5.9,0,1.265,0,(pose===7?.584:.517)*k,0xEBD8BB);
-    this.box(0,-.34,0,24,.15,22,this.dark?0x486379:0xEFBB87,0,7);
+    this.camera(0,1.297,5.87,0,pose===7?1.346:1.23,0,(pose===7?.566:.506)*k,0xB3B3BE);
+    this.box(0,-.24,0,24,.15,22,0xECDEC3,0,13);
+    this.box(0,3,-3.9,24,4,.15,0xA29ABB,0,13);
     this.part(2,0,-.116,0,1.5,.115,1.5,0x9D613C);
-    this.part(2,0,-.042,0,1.47,.05,1.47,0xFFDC94);
-    this.shadow(0,.01,0,.89,.6);
+    this.part(2,0,-.042,0,1.47,.05,1.47,this.dark?0x6A6A7D:0xE4D4C8);
+    this.shadow(-.18,.012,-.075,1,.49);
+    this.shadow(0,.013,0,.55,.384);
     this.bird(0,.014,0,1,angle,pose,Math.sin(this.time*2.7));
-    for(let i=0;i<7;i++)this.tree((i-3)*1.7,-.2,-4.5-i%3,.9+(i%3)*.17,i%3);
+
   }
 }

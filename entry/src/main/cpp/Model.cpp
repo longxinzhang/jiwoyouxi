@@ -1,9 +1,10 @@
 #include "Model.h"
+#include "Sculpt.h"
 
 namespace yard {
 namespace {
-constexpr unsigned ivory=0xFFF7EE, cocoa=0x39222A, cheek=0xF3918E, pupil=0x231720;
-constexpr unsigned pants=0xB57443, top=0xB03550, collar=0x8F223B, sole=0x392726;
+constexpr unsigned ivory=0xFFF9F7, cheek=0xF19C98, pupil=0x251611;
+constexpr unsigned pants=0xC88D57, top=0xBC3955, collar=0x93283F;
 
 struct Rig {
     World& w;
@@ -14,60 +15,46 @@ struct Rig {
         w.put(CYL,frame*link(a,b,r),c,finish);
         for (V p:{a,b}) w.unit(PEBBLE,frame,p,{r,r,r},c,finish);
     }
-    void brow(M head,float side){
-        for(int k=0;k<6;k++){
-            auto point=[side](float a){
-                float x=side*(.112f+.174f*a);
-                float y=side<0?.157f+.042f*sinf(a*PI):.15f-.055f*sinf(a*2.f);
-                return V{x,y,.512f*sqrtf(1-x*x/.28f-y*y/.265f)};
-            };
-            bone(head,point(k/6.f),point((k+1)/6.f),.024f,0xC2ABB1);
-        }
-    }
     void face(M h){
-        w.unit(BALL,h,{0,0,0},{.55f,.526f,.515f},ivory);
-        w.unit(FEATHER,h,{.04f,.426f,0},{.40f,.103f,.141f},ivory,MATTE,rz(.27f));
-        w.unit(FEATHER,h,{.251f,.319f,.01f},{.26f,.081f,.095f},ivory,MATTE,rz(.05f));
-        float blink=std::fmod(time+.67f,4.5f);
-        float open=std::max(.05f,std::min(1.f,std::abs(blink-2.7f)*12.f));
+        w.put(HEAD,h,ivory,PORCELAIN);
+        const float blink=std::fmod(time+.67f,4.5f);
+        const float open=std::max(.038f,std::min(1.f,std::abs(blink-2.7f)*12.f));
         for(float side:{-1.f,1.f}) {
-            M e=h*at({side*.169f,.025f,.48f})*ry(side*.32f)*rz(-.025f*side);
-            // Flattened upper lids, semicircular amber irises and separate catchlights.
-            w.unit(EYE,e,{0,0,0},{.175f,.111f*open,.035f},cocoa);
-            w.unit(EYE,e,{0,-.009f*open,.015f},{.151f,.082f*open,.033f},0xF1AB2F);
-            w.unit(EYE,e,{-.014f*side,0,.037f},{.087f,.092f*open,.026f},pupil);
-            w.unit(PEBBLE,e,{-.021f,-.036f*open,.064f},{.018f,.018f*open,.009f},0xFFF9EE);
-            bone(e,{-.163f,.002f,.019f},{.165f,.002f,.019f},.009f,cocoa);
-            w.unit(BALL,h,{side*.325f,-.135f,.397f},{.089f,.033f,.014f},cheek,MATTE,ry(side*.61f));
-            brow(h,side);
-            // Three dark angular strokes on either cheek follow the actual sphere.
-            V zig[5]={{.504f,-.116f,.142f},{.488f,-.215f,.134f},{.418f,-.151f,.292f},
-                {.418f,-.277f,.201f},{.339f,-.237f,.325f}};
-            for(auto& p:zig)p.x*=side*1.03f;
-            for(int i=0;i<4;i++)bone(h,zig[i],zig[i+1],.0135f,0x362129);
+            M e=h*at({side*.163f,.023f,.456f})*ry(side*.31f)*rz(-.04f*side);
+            w.unit(EYE,e,{0,0,.002f},{.185f,.127f*open,.046f},0x301A15);
+            w.unit(EYE,e,{0,-.007f*open,.019f},{.163f,.102f*open,.038f},0xE7A02A);
+            w.unit(EYE,e,{-.018f*side,0,.041f},{.087f,.102f*open,.027f},pupil);
+            w.unit(BALL,e,{-.031f,-.043f*open,.064f},{.019f,.019f*open,.008f},0xFFEFD9,GLOW);
+            bone(e,{-.175f,0,.026f},{.176f,0,.026f},.01f,0x2A1814);
+            w.unit(BALL,h,{side*.317f,-.137f,.369f},{.089f,.03f,.014f},
+                cheek,MATTE,ry(side*.627f)*rx(.27f));
+            w.unit(BROW,h,{.174f*side,side<0?.162f:.149f,.435f},
+                {.937f,side<0?1.f:-.834f,1},0xC5ACA4,MATTE,ry(side*.34f)*rz(side<0?.16f:-.27f));
+            V zig[5]={{.486f,-.108f,.127f},{.48f,-.222f,.081f},{.404f,-.149f,.283f},
+                {.406f,-.276f,.177f},{.338f,-.238f,.304f}};
+            for(auto& p:zig)p.x*=side;
+            for(int i=0;i<4;i++)bone(h,zig[i],zig[i+1],.0158f,0x351F23);
         }
-        w.unit(BILL,h,{0,-.157f,.435f},{.096f,.095f,.205f},0xEC9022);
-        w.unit(BILL,h,{0,-.18f,.443f},{.089f,.07f,.188f},0xB65B24,MATTE,rx(.13f));
-        w.unit(BILL,h,{0,-.158f,.447f},{.092f,.015f,.199f},cocoa,MATTE,rx(.07f));
+        M beak=h*at({0,-.169f,.447f})*rx(.045f);
+        w.put(BEAK,beak,0xED9A21);
+        w.put(MANDIBLE,beak,0xDA7621);
+        w.put(BEAKLINE,beak*at({0,-.003f,.005f}),0x452112);
     }
     void boot(M root,float f){
-        M leg=root*at({f*.17f,.75f,0})*rx(pose==2?-1.19f:pose==4?.57f*f*swing:0);
-        if(pose!=2 && pose!=4){
-            w.unit(CYL,leg,{0,-.235f,0},{.161f,.37f,.178f},pants);
-        } else bone(leg,{0,0,0},{0,-.31f,0},.159f,pants);
-        M calf=leg*at({0,-.31f,0})*rx(pose==2?.86f:pose==4?.28f*std::max(0.f,f*swing):0);
-        if(pose==2 || pose==4) w.unit(CYL,calf,{0,-.145f,0},{.158f,.167f,.166f},pants);
-        w.unit(CYL,calf,{0,-.276f,0},{.164f,.021f,.18f},0x634032);
-        M shoe=calf*at({0,-.344f,.064f})*ry(f*.13f);
-        w.unit(BOX,shoe,{0,-.063f,.013f},{.174f,.027f,.226f},sole);
-        w.unit(BOX,shoe,{0,-.009f,.012f},{.168f,.051f,.212f},ivory);
-        w.unit(BALL,shoe,{0,.009f,.018f},{.17f,.089f,.225f},ivory);
+        M leg=root*at({f*.18f,.751f,0})*rx(pose==2?-1.19f:pose==4?.57f*f*swing:0);
+        if(pose==2||pose==4)bone(leg,{0,0,0},{0,-.31f,0},.164f,pants,COTTON);
+        M calf=leg*at({0,-.31f,-.014f})*rx(pose==2?.86f:pose==4?.28f*std::max(0.f,f*swing):0);
+        if(pose==2||pose==4)w.unit(CYL,calf,{0,-.145f,0},{.166f,.167f,.173f},pants,COTTON);
+        w.unit(CYL,calf,{0,-.278f,0},{.177f,.019f,.186f},0x5C372B);
+        M shoe=calf*at({0,-.344f,.038f})*ry(f*.146f);
+        w.put(SOLE,shoe,0x3A292A,LEATHER);
+        w.put(SNEAKER,shoe,0xFFFAF4,PORCELAIN);
     }
     void arm(M t,float f){
         V upper={.291f*f,.563f,.012f},elbow={.442f*f,.318f,.064f},hand={.324f*f,.152f,.211f};
         switch(pose){
             case 0:
-                if(f>0){elbow={.466f,.284f,.24f};hand={.04f,.49f,.455f};}
+                if(f>0){elbow={.467f,.29f,.273f};hand={.098f,.512f,.419f};}
                 else { elbow={-.497f,.275f,.06f};hand={-.295f,.106f,.114f}; }
                 break;
             case 1:
@@ -84,34 +71,57 @@ struct Rig {
                 break;
             case 6: elbow={.47f*f,.79f,.10f};hand={.58f*f,1.023f+.07f*swing,.285f};break;
         }
-        bone(t,upper,elbow,.127f,top,CHECK);
-        V mid=elbow+(hand-elbow)*.69f;
-        bone(t,elbow,mid,.122f,top,CHECK);
-        w.put(CYL,t*link(mid-(hand-mid)*.25f,mid+(hand-mid)*.29f,.129f),collar);
-        if(pose==0 && f>0) {
-            w.unit(BALL,t,hand,{.18f,.154f,.111f},ivory);
-            bone(t,hand+V{.08f,0,0},hand+V{.086f,.171f,-.02f},.068f,ivory);
-            bone(t,hand+V{-.013f,.047f,.035f},hand+V{-.274f,.141f,.012f},.052f,ivory);
-        } else {
-            w.unit(BALL,t,hand,{.12f,.118f,.132f},ivory);
-            w.unit(PEBBLE,t,hand+V{-.065f*f,.057f,.039f},{.065f,.063f,.084f},ivory);
+        if(pose==0&&f<0){
+            w.put(POCKET,t,top,STITCH);
+            w.put(CYL,t*link({-.34f,.03f,.152f},{-.325f,.005f,.166f},.113f),collar);
+            return;
         }
+        if(pose==0){
+            w.put(CUFFARM,t,top,STITCH);
+            w.put(CYL,t*link({.263f,.393f,.35f},{.233f,.415f,.373f},.137f),0x672033);
+            w.put(PALM,t*at({.124f,.511f,.402f})*rz(.03f),ivory,PORCELAIN);
+            return;
+        }
+        if(pose==2){
+            w.unit(SLEEVE,t,{0,.268f,.01f},{f,.54f,1.36f},top,STITCH);
+            elbow={f*.445f,.332f,.373f};
+            bone(t,elbow,hand,.111f,top,CHECK);
+        }else{
+            bone(t,upper,elbow,.119f,top,CHECK);
+            V mid=elbow+(hand-elbow)*.705f;
+            bone(t,elbow,mid,.122f,top,CHECK);
+            w.put(CYL,t*link(mid-(hand-mid)*.22f,mid+(hand-mid)*.27f,.129f),collar);
+        }
+        w.unit(BALL,t,hand,{.122f,.114f,.131f},ivory,PORCELAIN);
+        w.unit(BALL,t,hand+V{-.064f*f,.066f,.04f},{.059f,.067f,.077f},ivory,PORCELAIN);
     }
     void build(const M& root){
         M base=root*at({0,.753f,0});
-        w.unit(BALL,base,{0,.011f,0},{.336f,.15f,.223f},pants);
+        if(pose!=2&&pose!=4)w.put(PANTS,base,pants,COTTON);
+        else w.unit(BALL,base,{0,.011f,0},{.337f,.166f,.241f},pants,COTTON);
         for(float f:{-1.f,1.f})boot(root,f);
-        M t=base*rz((pose==3?.14f:pose==2?.09f:0)*swing)*ry(pose==1?.36f*swing:0);
-        w.unit(SHIRT,t,{0,.342f,0},{.381f,.384f,.27f},top,CHECK);
-        w.unit(CYL,t,{0,.677f,-.01f},{.319f,.052f,.256f},collar);
+        M t=base*rz((pose==3?.144f:pose==2?.113f:0)*swing)*ry(pose==1?.36f*swing:0);
+        w.unit(SHIRT,t,{0,.304f,0},{.397f,.396f,.318f},top,CHECK);
+        w.unit(CYL,t,{0,.68f,-.004f},{.308f,.054f,.292f},collar);
+        w.unit(CYL,t,{0,.64f,-.006f},{.315f,.022f,.298f},0x53202D);
         for(float f:{-1.f,1.f}){
-            w.unit(BOX,t,{.137f*f,.615f,.198f},{.118f,.081f,.041f},collar,MATTE,ry(.36f*f)*rz(f*.47f));
+            w.unit(LAPEL,t,{.124f*f,.592f,.254f},{1.22f,1.16f,1.f},collar,MATTE,ry(.461f*f)*rz(-f*.35f));
+            // Follow the curved hem so stitch ends never emerge as floating dots.
+            for(int j=0;j<4;j++){
+                auto stitch=[f](int i,float sign){
+                    float a=.61f+.127f*i;
+                    return V{f*.389f*sinf(a),.079f+.009f*i,.004f+sign*.326f*cosf(a)};
+                };
+                bone(t,stitch(j,1),stitch(j+1,1),.0094f,0x64182D);
+                if(f<0)bone(t,stitch(j,-1),stitch(j+1,-1),.009f,0x622837);
+            }
+            bone(t,{0,.103f,.34f},{f*.056f,-.069f,.324f},.011f,0x601D30);
         }
-        bone(t,{0,.599f,.223f},{0,-.026f,.274f},.012f,0x612033);
-        for(float y:{.10f,.29f,.47f})w.unit(PEBBLE,t,{.024f,y,.268f-y*.07f},{.016f,.016f,.014f},0xFCD4A4);
+        bone(t,{0,.582f,.296f},{0,.414f,.329f},.014f,0x602133);
+        bone(t,{0,.414f,.329f},{0,.103f,.336f},.014f,0x602133);
         for(float f:{-1.f,1.f})arm(t,f);
-        M head=t*at({0,1.16f+.006f*sinf(time*2.1f),.015f})*euler(.045f*sinf(time*1.4f),
-            pose==1?.33f:pose==7?-.103f:pose==5?.24f:pose==6?-.14f:.03f,pose==0?-.066f:pose==3?-.08f*swing:.0f);
+        M head=t*at({0,1.126f+.007f*sinf(time*2.1f),.012f})*euler(.029f*sinf(time*1.4f),
+            pose==1?.33f:pose==7?-.11f:pose==5?.24f:pose==6?-.14f:.03f,pose==0?-.079f:pose==3?-.08f*swing:.0f);
         face(head);
         if(pose==1){
             V grip={.21f*swing,.21f+.13f*swing*swing,.55f};
@@ -143,24 +153,53 @@ struct Rig {
 void chicken(World& w,const M& m,int pose,float motion,float time){
     Rig rig{w,time,motion,pose};rig.build(m);
 }
-void cart(World& w,const M& m,int tint,float speed,float time){
-    const unsigned colors[]={0x5CAC93,0xF3A54A,0x5493D3,0xC785CA};
+void cart(World& w,const M& m,int tint,float speed,float time,float lean){
+    const unsigned colors[]={0x218D78,0xDE7835,0x4386DC,0x9C5FCB};
     unsigned color=colors[tint%4];
-    w.unit(BOX,m,{0,.295f,0},{.60f,.10f,.74f},0x3A4653);
-    w.unit(BOX,m,{0,.438f,0},{.638f,.145f,.726f},color,FABRIC);
-    w.unit(BOX,m,{0,.469f,0},{.65f,.027f,.732f},0xFFF1BE);
-    w.unit(BOX,m,{0,.655f,-.526f},{.55f,.23f,.155f},color);
-    for(float f:{-1.f,1.f}){
-        for(float side:{-1.f,1.f}){
-            M axis=m*at({side*.584f,.214f,.462f*f})*rz(PI*.5f);
-            w.unit(CYL,axis,{0,0,0},{.21f,.11f,.21f},0x302A36);
-            w.unit(CYL,axis,{0,-side*.113f,0},{.127f,.02f,.127f},0xEDE9C9);
-            w.unit(BOX,axis,{0,-side*.137f,0},{.075f,.016f,.034f},color,MATTE,ry(speed));
-        }
-        w.unit(BALL,m,{f*.408f,.356f,.72f},{.086f,.064f,.039f},0xFFF6AB,GLOW);
-        w.unit(BOX,m,{f*.412f,.336f,-.751f},{.086f,.048f,.028f},0xF7693B,GLOW);
+    constexpr unsigned cream=0xFFF3C3,iron=0x282633,silver=0xC3CED5;
+    w.unit(HULL,m,{0,.267f,0},{.72f,.125f,.881f},iron,LEATHER);
+    w.unit(HULL,m,{0,.397f,.011f},{.727f,.165f,.885f},color,LEATHER);
+    w.unit(HULL,m,{0,.429f,.011f},{.736f,.025f,.89f},cream);
+    w.unit(HULL,m,{0,.535f,.046f},{.659f,.147f,.742f},color,FABRIC);
+    w.unit(HULL,m,{0,.612f,.071f},{.474f,.137f,.539f},0x783D27,LEATHER);
+    w.unit(HULL,m,{0,.733f,-.367f},{.459f,.255f,.179f},0x733D32,LEATHER,rx(-.19f));
+    // A hinged twin-strut wing, stitched bumper, rear placard and twin exhausts.
+    w.unit(BOX,m,{0,.821f,-.834f},{.701f,.046f,.159f},color,LEATHER,rx(.14f));
+    w.unit(BOX,m,{0,.865f,-.842f},{.696f,.009f,.027f},cream,MATTE,rx(.14f));
+    w.unit(BOX,m,{0,.406f,-.889f},{.185f,.095f,.023f},cream);
+    // Rear race numbers read from the chase camera, looking along +Z.
+    const unsigned mask[]={6,91,79,102};
+    for(int i=0;i<7;i++){
+        if(!(mask[tint]&(1u<<i)))continue;
+        const float x[]={0,-1,-1,0,1,1,0},y[]={1,.5f,-.5f,-1,-.5f,.5f,0};
+        V size=x[i]==0?V{.048f,.012f,.008f}:V{.012f,.034f,.008f};
+        w.unit(BOX,m,{x[i]*.047f+(tint==0?.047f:0),.407f+y[i]*.066f,-.916f},size,0x424648);
     }
-    if(tint==0)chicken(w,m*at({0,.034f,0})*scale({.87f,.87f,.87f}),2,.22f*sinf(time*3),time);
+    for(float f:{-1.f,1.f}){
+        w.unit(BOX,m,{f*.675f,.821f,-.842f},{.029f,.097f,.172f},cream,MATTE,rx(.15f));
+        w.unit(BOX,m,{f*.363f,.643f,-.715f},{.042f,.196f,.068f},iron,MATTE,rx(-.38f));
+        w.unit(BOX,m,{f*.543f,.311f,-.757f},{.116f,.052f,.104f},iron);
+        M pipe=m*at({f*.435f,.228f,-.848f})*rx(PI*.5f);
+        w.unit(CYL,pipe,{0,0,0},{.085f,.146f,.085f},silver,LEATHER);
+        w.unit(CYL,pipe,{0,-.145f,0},{.068f,.012f,.068f},0x16182A);
+        w.unit(BALL,m,{f*.421f,.453f,.819f},{.12f,.085f,.073f},0xFFF6C4,GLOW);
+        w.unit(BOX,m,{f*.40f,.436f,-.829f},{.147f,.074f,.071f},0x662C34);
+        w.unit(BOX,m,{f*.402f,.438f,-.894f},{.105f,.041f,.027f},0xFF483C,GLOW);
+        w.unit(BOX,m,{f*.413f,.447f,-.922f},{.07f,.011f,.006f},0xFFD59C,GLOW);
+        for(float side:{-1.f,1.f}){
+            M axis=m*at({side*.674f,.25f,.52f*f})*rz(PI*.5f)*ry(speed);
+            w.unit(CYL,axis,{0,0,0},{.248f,.137f,.248f},0x252231,LEATHER);
+            w.unit(CYL,axis,{0,-side*.126f,0},{.228f,.022f,.228f},0x342E3C);
+            w.unit(CYL,axis,{0,-side*.15f,0},{.152f,.016f,.152f},cream,LEATHER);
+            w.unit(CYL,axis,{0,-side*.172f,0},{.087f,.018f,.087f},color,LEATHER);
+            for(int k=0;k<3;k++){
+                w.unit(BOX,axis,{0,-side*.176f,0},{.134f,.013f,.018f},color,MATTE,ry(k*PI/3));
+            }
+            w.unit(CYL,axis,{0,-side*.191f,0},{.049f,.016f,.049f},0xFFC152);
+        }
+    }
+    if(tint==0)chicken(w,m*at({0,.166f,0})*scale({.875f,.875f,.875f}),2,
+        std::clamp(lean*4.6f+.105f*sinf(time*3),-.94f,.94f),time);
     else {
         w.unit(BALL,m,{0,.898f,0},{.36f,.442f,.312f},color,FABRIC);
         w.unit(BALL,m,{0,1.257f,.034f},{.438f,.413f,.426f},0xFFF1D0);
