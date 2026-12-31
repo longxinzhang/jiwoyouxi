@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { PocketMedals } from './ui/PocketMedals';
+import { PocketSheet } from './ui/PocketSheet';
 import { resultEvent } from './Goals';
 import { AchievementEvent, AchievementState } from '../../shell/AchievementModule';
 import { gameLogoPath, moduleById } from '../../shell/GameRegistry';
@@ -35,6 +35,7 @@ export struct PocketPage {
   private insets: YardInsets = { top: 24, bottom: 20, left: 0, right: 0 };
   private folds: YardCrease[] = [];
   private timer: number = -1;
+  private saveTimer: number = -1;
   private lastTick: number = 0;
   private lastSave: number = 0;
   private revision: number = 0;
@@ -106,7 +107,15 @@ export struct PocketPage {
     }
   }
 
+  private deferSave(): void {
+    // Merge burst inputs such as tracing a path. Exit, pause and completion always flush immediately.
+    if (!this.writable || this.saveTimer >= 0) return;
+    this.saveTimer = setTimeout(() => this.save(), 210);
+  }
+
   private save(): void {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = -1;
     if (!this.writable || this.disposed || !this.context) return;
     const seq = ++this.revision;
     this.lastSave = Date.now();
@@ -120,6 +129,8 @@ export struct PocketPage {
   private async publish(): Promise<void> {
     const ctx = this.context;
     if (this.sending || !this.writable || !ctx || !this.game.s.pendingAt) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = -1;
     this.sending = true;
     this.reportFailed = false;
     const event = resultEvent(this.game);
@@ -185,7 +196,8 @@ export struct PocketPage {
       }
     } else {
       if (!this.game.playing() && this.timer >= 0) this.stop();
-      if ((input && !this.game.realTime) || Date.now()-this.lastSave > 4000) this.save();
+      if (input && !this.game.realTime) this.deferSave();
+      else if (Date.now()-this.lastSave > 4000) this.save();
       this.runClock();
     }
     if (this.game.effect) this.audio.play(this.game.effect);
@@ -226,7 +238,12 @@ export struct PocketPage {
 
   private glide(x: number, y: number, first: boolean): void {
     if (this.mode || this.exiting) return;
+    this.game.effect = '';
     this.game.drag(x, y, first);
+    // Continuous drags are sampled by the next physics frame. Repeated coordinates
+    // on a turn-based puzzle must not generate another layout or preference write.
+    if (this.game.realTime && this.timer >= 0 && !this.game.effect) return;
+    if (!this.game.realTime && !this.game.effect) return;
     this.refresh(!this.game.realTime);
   }
 
@@ -314,51 +331,21 @@ export struct PocketPage {
     }.width('100%').height(this.layout.controls)
   }
 
-  @Builder
-  Sheet() {
-    Stack() {
-      Scroll() {
-        Column({ space: 13 }) {
-          Image($rawfile(gameLogoPath(this.gameId))).width(68).height(68)
-          Text(this.mode === 'result' ? (this.frame.end === 1 ? '挑战成功' : '本局结束') :
-            this.mode === 'error' ? '暂时读不到存档' : this.mode === 'pause' ? '休息一下' : this.title())
-            .fontSize(23).fontWeight(FontWeight.Bold).fontColor(P.ink(this.dark))
-          if (this.mode === 'load') {
-            LoadingProgress().width(36).height(36).color(P.pine(this.dark))
-          } else if (this.mode === 'error') {
-            YardButton({ dark: this.dark, label: '重新读取', press: () => this.load() })
-            YardButton({ dark: this.dark, label: '临时游玩，不覆盖原存档',
-              press: () => { this.temporary = true; this.start(1); } })
-          } else {
-            Text(this.mode === 'result' ? this.frame.note : this.game.help).width('100%')
-              .fontSize(15).lineHeight(24).fontColor(P.soft(this.dark))
-            if (this.mode === 'result') {
-              Text('得分 ' + this.frame.score + '    ·    最佳 ' + Math.max(this.best, this.frame.score))
-                .fontSize(17).fontWeight(FontWeight.Medium).fontColor(P.pine(this.dark))
-              YardButton({ dark: this.dark, label: this.frame.end === 1 ? '下一局' : '再试一次',
-                color: 'pine', press: () => this.start(this.frame.level + (this.frame.end === 1 ? 1 : 0), this.frame.end !== 1) }).enabled(!this.sending && !this.reportFailed)
-            } else {
-              YardButton({ dark: this.dark, label: '继续游戏', color: 'pine', press: () => this.resume() })
-            }
-            YardButton({ dark: this.dark, label: '换一局', icon: 'retry', press: () => this.start(this.frame.level) }).enabled(!this.sending && !this.reportFailed)
-          }
-          if (this.sending) {
-            Text('正在记录本局…').fontSize(13).fontColor(P.soft(this.dark))
-          } else if (this.reportFailed) {
-            YardButton({ dark: this.dark, label: '成就待保存，点此重试', press: () => this.publish() })
-          }
-          if (this.failed) {
-            YardButton({ dark: this.dark, label: '存档失败，重试保存', press: () => this.save() })
-          }
-          YardButton({ dark: this.dark, label: '返回大厅', icon: 'back', press: () => this.close() })
-          if (this.mode !== 'load' && this.mode !== 'error') {
-            PocketMedals({ collection: this.collection, dark: this.dark, gameId: this.gameId })
-          }
-        }.width('100%').padding(18)
-      }.width(Math.min(390, this.layout.pane.width - 18)).constraintSize({ maxHeight: this.layout.pane.height - 18 })
-        .backgroundColor(P.paper(this.dark)).borderRadius(24).clip(true)
-    }.width(this.layout.pane.width).height(this.layout.pane.height)
-      .position({ x: this.layout.pane.x, y: this.layout.pane.y })
+  private sheetCommand(action: string): void {
+    switch (action) {
+      case 'load': this.load(); break;
+      case 'guest': this.temporary = true; this.start(1); break;
+      case 'home': this.close(); break;
+      case 'save':
+        if (this.reportFailed) this.publish();
+        else this.save();
+        break;
+      case 'continue': this.resume(); break;
+      case 'new': this.start(this.frame.level); break;
+      case 'next':
+        this.start(this.frame.level + (this.frame.end === 1 ? 1 : 0), this.frame.end !== 1);
+        break;
+    }
   }
 
   build() {
@@ -399,7 +386,12 @@ export struct PocketPage {
         }.width('100%').height('100%').enabled(!this.mode)
           .accessibilityLevel(this.mode ? 'no-hide-descendants' : 'auto')
         if (this.mode) {
-          Stack({ alignContent: Alignment.TopStart }) { this.Sheet() }
+          Stack({ alignContent: Alignment.TopStart }) {
+            PocketSheet({ mode: this.mode, gameId: this.gameId, pane: this.layout.pane, view: this.frame,
+              collection: this.collection, help: this.game.help, best: this.best, dark: this.dark, busy: this.sending,
+              temporary: this.temporary, failure: this.failed || this.reportFailed,
+              command: (action: string) => this.sheetCommand(action) })
+          }
             .width('100%').height('100%').backgroundColor('#89313A31')
         }
       }

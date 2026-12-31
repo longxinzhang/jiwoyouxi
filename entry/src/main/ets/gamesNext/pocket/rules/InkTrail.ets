@@ -23,7 +23,20 @@ export class InkTrail extends Play {
   status():string { return '花径  '+this.s.path.length+' / '+this.s.deck.length; }
   drag(x:number,y:number,first:boolean):void {
     const i=this.hit(x,y);
-    if(i>=0 && this.s.cells[i] && (first || around(this.s.path[this.s.path.length-1],5).includes(i)))this.press(i);
+    const tail=this.s.path[this.s.path.length-1];
+    if(i<0 || i===tail || !this.s.cells[i])return;
+    if(first || around(tail,5).includes(i)){
+      this.press(i);
+      return;
+    }
+    // A fast swipe can skip grid samples. Fill only clear orthogonal segments,
+    // never cut a corner, jump an obstacle or silently reverse a turn.
+    if(i%5!==tail%5 && Math.floor(i/5)!==Math.floor(tail/5))return;
+    const d=(i>tail?1:-1)*(i%5===tail%5?5:1);
+    for(let k=tail+d;k!==i+d;k+=d){
+      if(!this.s.cells[k]||this.s.path.includes(k))break;
+      this.press(k);
+    }
   }
   tap(i:number):void {
     const s=this.s;

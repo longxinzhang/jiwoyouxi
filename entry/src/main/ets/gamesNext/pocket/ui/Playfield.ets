@@ -14,13 +14,21 @@ function artwork(key: string): string {
 @Component
 export struct Playfield {
   @Prop view: PlayView;
-  @Prop edge: number;
+  @Prop @Watch('cancelInput') edge: number;
   @Prop dark: boolean;
   @Prop landscape: string;
   @Prop dragInput: boolean;
   press: (i: number) => void = () => {};
   glide: (x: number, y: number, initial: boolean) => void = () => {};
   private held: boolean = false;
+  private lastX: number = -1;
+  private lastY: number = -1;
+
+  private cancelInput(): void {
+    this.held = false;
+    this.lastX = -1;
+    this.lastY = -1;
+  }
 
   private getPiece(i: number): Piece {
     if (i < this.view.pieces.length) return this.view.pieces[i];
@@ -39,12 +47,17 @@ export struct Playfield {
 
   private touch(e: TouchEvent): void {
     if (!this.dragInput || e.type === TouchType.Up || e.type === TouchType.Cancel || e.touches.length !== 1) {
-      this.held = false;
+      this.cancelInput();
       return;
     }
     if (e.type === TouchType.Down) this.held = true;
     if (!this.held) return;
-    this.glide(e.touches[0].x * 360 / this.edge, e.touches[0].y * 360 / this.edge, e.type === TouchType.Down);
+    const x = e.touches[0].x * 360 / this.edge;
+    const y = e.touches[0].y * 360 / this.edge;
+    if (Math.abs(x - this.lastX) < 1 && Math.abs(y - this.lastY) < 1 && e.type !== TouchType.Down) return;
+    this.lastX = x;
+    this.lastY = y;
+    this.glide(x, y, e.type === TouchType.Down);
   }
 
   @Builder

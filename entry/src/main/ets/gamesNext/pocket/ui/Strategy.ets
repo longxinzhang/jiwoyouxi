@@ -1,0 +1,61 @@
+// One optional strategy per rule set. Consulting these does not play a move or forfeit a medal.
+export function strategy(id: string): string {
+  switch (id) {
+    case 'miniSudoku': return '从只差一个数字的行开始，别忘了检查四个小宫。';
+    case 'threadArt': return '先涂满线索为 5 的行，线索为 0 的整排都可以标空。';
+    case 'tentGrove': return '先排除数字为 0 的那一列。帐篷斜着也不能相邻。';
+    case 'floralCode': return '只改变一个位置，比较两次反馈，更容易排除花材。';
+    case 'canalSpin': return '先看四角和边缘，把朝墙的开口转向田里。';
+    case 'twentyFour': return '试着凑成 6 × 4 或 8 × 3，再看还缺哪一步。';
+    case 'inkTrail': return '只有一个出口的白格，往往适合留到最后。';
+    case 'barnPush': return '先找出站在箱子背后的位置。别把它推进没有地垫的墙角。';
+    case 'iceGlide': return '会在石头前一格停下。最后一颗星也要留好回窝的方向。';
+    case 'juiceSort': return '空杯很宝贵，把同口味的先归在一起。';
+    case 'ringTower': return '最小的环每隔一步要挪一次。大环落稳，再把小环搬回来。';
+    case 'tileTrail': return '先把第一排排好，再整理左下角的两块。';
+    case 'fenceDuel': return '留下第三条边之前，先看看会送给对方几格。';
+    case 'flipPond': return '角上的棋子不会被翻走，别太早把角旁的位置让出去。';
+    case 'pegHill': return '从边缘跳回中央，别把最后几颗珠子隔得太远。';
+    case 'twigTake': return '只剩两堆时，试着让两堆一样多。';
+    case 'seedSow': return '算算哪一坑最后一粒刚好进自己的仓，可以多走一次。';
+    case 'queenRoost': return '先挑空位最少的行。放错了再点一次就能取回。';
+    case 'bambooLift': return '先观察横梁走一个来回，重合时再落下。';
+    case 'meadowRun': return '等石头接近再跳，太早起跳会在石头上落地。';
+    case 'fruitRain': return '篮子对齐果子中心。遇到石头时让出一段距离。';
+    case 'sproutSnake': return '沿着外圈转弯，给越来越长的尾巴留一条退路。';
+    case 'archeryBay': return '篮筐越靠右，出手时力度条就要越长。';
+    case 'paddlePals': return '用球拍两端接球，可以把球送向对面空当。';
+    case 'burrow': return '看棕色脸和两颗门牙，长耳朵的是白兔。';
+    case 'echoBeat': return '先按左右记住节奏，再用上下区分每一拍。重听不扣机会。';
+    case 'quickCount': return '手指点当前数字时，眼睛可以先找下一个。';
+    case 'inkMatch': return '先读上方指令。看底色时，卡片角落的形状也是线索。';
+    case 'sonar': return '先探同一排的两个角，距离差能帮你锁定宝箱在哪一列。';
+    case 'paintFlood': return '看下一步能连到哪一大片，别只顾眼前的一小格。';
+    case 'riverBoat': return '小鸡和另外两位都不能独处，有时候得把它带回来。';
+    case 'balanceFruit': return '先称三对三，剩下的三枚中再称一对一。';
+    case 'mirrorPath': return '从花苞倒推，看看最后一面镜子要朝哪里。';
+    case 'waterJugs': return '把大壶反复倒进小壶，用两壶的容量差留下余量。';
+    case 'patchwork': return '先处理只有一个邻格的角落，再安排剩下的横片和竖片。';
+    case 'magicSquare': return '中间是 5，关于中心对称的两个数相加是 10。';
+    case 'matchEquation': return '少一根和多一根后都得是完整的数字，也可以在同一位挪动。';
+    case 'mentalDash': return '先算个位排除两个答案，再检查十位。';
+    case 'changeShop': return '先试不同的大面额搭配，再看余数能不能用一枚补齐。';
+    case 'pieSlice': return '分母换成实际切块数时，分子也要按相同比例变化。';
+    case 'dropFour': return '尽量先占中间几列，但落子前留意会不会给对手垫高。';
+    case 'biscuit': return '留意只剩第一行和第一列时，两条边的长度。';
+    case 'dicePicnic': return '优先完成更挑点数的订单，把全部合计留给难处理的一轮。';
+    case 'frogSwap': return '先让一只走一步，再让对方跳过来。避免同色挤在空位前。';
+    case 'hikeBag': return '先看每一份重量能换多少价值，再试着替换最重的一件。';
+    case 'orchardLink': return '先找旁边能直接连起的一对，腾出的空地可以让别的连线通过。';
+    case 'teaTray': return '优先拿已经攒了两枚的茶点，别急着收新口味。';
+    case 'quiltBlocks': return '先找行与列都只缺一块的位置，交叉点可以同时清两条线。';
+    case 'keyMaze': return '遇到死胡同可以往回走。圆点只记录你去过的格子。';
+    case 'catFence': return '把围栏放在它前面的路口，比一直追在身后更有效。';
+    case 'paperKite': return '尽量停在画面中间，留出向两侧躲避的空间。';
+    case 'meteorGuard': return '水珠飞到点选位置才会溅开，要给下落的火种留个提前量。';
+    case 'creekFish': return '每次收线后等张力条回落一点，浮漂沉下去再提竿。';
+    case 'timeSense': return '记住第一秒的长度，再用相同的节奏数剩余时间。';
+    case 'sunWheel': return '等两面旗之间最大的空档移到下方箭头，再出手。';
+    default: return '';
+  }
+}

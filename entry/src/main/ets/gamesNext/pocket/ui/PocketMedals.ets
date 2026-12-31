@@ -20,7 +20,6 @@ export struct PocketMedals {
 
   build() {
     Column({ space: 9 }) {
-      Text('本游戏成就').fontColor(P.pine(this.dark)).fontSize(17).fontWeight(FontWeight.Bold)
       ForEach(this.badges(), (card: AchievementViewItem) => {
         Row({ space: 10 }) {
           AchievementBadge({ item: card, isDarkMode: this.dark, badgeSize: 42, accentColor: P.amber(this.dark) })
