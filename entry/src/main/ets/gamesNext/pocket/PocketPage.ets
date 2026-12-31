@@ -1,5 +1,7 @@
 import { common } from '@kit.AbilityKit';
-import { AchievementEvent } from '../../shell/AchievementModule';
+import { PocketMedals } from './ui/PocketMedals';
+import { resultEvent } from './Goals';
+import { AchievementEvent, AchievementState } from '../../shell/AchievementModule';
 import { gameLogoPath, moduleById } from '../../shell/GameRegistry';
 import { YardWindow } from '../oddYard/platform/YardWindow';
 import { YardAudio } from '../oddYard/platform/YardAudio';
@@ -17,6 +19,7 @@ export struct PocketPage {
   @Prop @Watch('appearance') dark: boolean = false;
   @Prop @Watch('audioChanged') soundEnabled: boolean = true;
   @Prop @Watch('back') exitRequest: number = 0;
+  @Prop collection: AchievementState;
   @Prop best: number = 0;
   exitToHub: () => void = () => {};
   updateSound: (v: boolean) => void = () => {};
@@ -43,6 +46,8 @@ export struct PocketPage {
   @State frame: PlayView = { pieces: [], keys: [], active: -1, status: '', note: '', level: 1,
     score: 0, steps: 0, end: 0, undo: false };
   @State mode: string = 'load';
+  @State sending: boolean = false;
+  @State reportFailed: boolean = false;
   @State failed: boolean = false;
   @State temporary: boolean = false;
 
@@ -94,6 +99,7 @@ export struct PocketPage {
         this.frame = this.game.view();
         this.settled = this.frame.end !== 0;
         this.mode = this.settled ? 'result' : this.game.playing() ? 'pause' : '';
+        if (this.settled && this.game.s.pendingAt > 0) this.publish();
       }
     } catch (_) {
       if (!this.disposed) this.mode = 'error';
@@ -109,7 +115,30 @@ export struct PocketPage {
     });
   }
 
+  // Durably stage the result before reporting. A crash between the two writes
+  // replays the same session, which the central service can safely acknowledge.
+  private async publish(): Promise<void> {
+    const ctx = this.context;
+    if (this.sending || !this.writable || !ctx || !this.game.s.pendingAt) return;
+    this.sending = true;
+    this.reportFailed = false;
+    const event = resultEvent(this.game);
+    try {
+      if (!await PlayStore.put(ctx, this.gameId, this.game.serialize()) || !await this.report(event)) {
+        this.reportFailed = true;
+        return;
+      }
+      this.game.s.pendingAt = 0;
+      this.failed = !await PlayStore.put(ctx, this.gameId, this.game.serialize());
+    } catch (_) {
+      this.reportFailed = true;
+    } finally {
+      this.sending = false;
+    }
+  }
+
   private start(level: number, same: boolean = false): void {
+    if (this.sending || this.reportFailed) return;
     this.stop();
     if (same) this.game.reset(level, this.game.s.seed);
     else this.game.reset(level);
@@ -135,8 +164,11 @@ export struct PocketPage {
       const delta = Math.min(.12, Math.max(0, (now - this.lastTick)/1000));
       this.lastTick = now;
       this.game.effect = '';
+      const key = this.game.motionKey();
       this.game.tick(delta);
-      this.refresh(false);
+      if (key < 0 || this.game.effect || this.game.s.end || key !== this.game.motionKey() || !this.game.playing()) {
+        this.refresh(false);
+      }
     }, this.game.period);
   }
 
@@ -147,14 +179,10 @@ export struct PocketPage {
       this.settled = true;
       this.mode = 'result';
       if (!this.temporary) {
-        const at = Date.now();
-        const sid = this.gameId + '-' + at + '-' + this.game.s.seed;
+        this.game.s.pendingAt = Date.now();
         this.recordScore(this.frame.score);
-        this.report({ gameId: this.gameId, type: 'sessionEnd', sessionId: sid, eventId: sid + ':finish',
-          occurredAt: at, isOfficial: true, facts: [{ key: 'won', value: this.frame.end === 1 ? 1 : 0 },
-            { key: 'score', value: this.frame.score }] });
+        this.publish();
       }
-      this.save();
     } else {
       if (!this.game.playing() && this.timer >= 0) this.stop();
       if ((input && !this.game.realTime) || Date.now()-this.lastSave > 4000) this.save();
@@ -173,6 +201,7 @@ export struct PocketPage {
   }
 
   private close(): void {
+    if (this.exiting) return;
     this.exiting = true;
     this.stop();
     this.save();
@@ -307,16 +336,24 @@ export struct PocketPage {
               Text('得分 ' + this.frame.score + '    ·    最佳 ' + Math.max(this.best, this.frame.score))
                 .fontSize(17).fontWeight(FontWeight.Medium).fontColor(P.pine(this.dark))
               YardButton({ dark: this.dark, label: this.frame.end === 1 ? '下一局' : '再试一次',
-                color: 'pine', press: () => this.start(this.frame.level + (this.frame.end === 1 ? 1 : 0), this.frame.end !== 1) })
+                color: 'pine', press: () => this.start(this.frame.level + (this.frame.end === 1 ? 1 : 0), this.frame.end !== 1) }).enabled(!this.sending && !this.reportFailed)
             } else {
               YardButton({ dark: this.dark, label: '继续游戏', color: 'pine', press: () => this.resume() })
             }
-            YardButton({ dark: this.dark, label: '换一局', icon: 'retry', press: () => this.start(this.frame.level) })
+            YardButton({ dark: this.dark, label: '换一局', icon: 'retry', press: () => this.start(this.frame.level) }).enabled(!this.sending && !this.reportFailed)
+          }
+          if (this.sending) {
+            Text('正在记录本局…').fontSize(13).fontColor(P.soft(this.dark))
+          } else if (this.reportFailed) {
+            YardButton({ dark: this.dark, label: '成就待保存，点此重试', press: () => this.publish() })
           }
           if (this.failed) {
             YardButton({ dark: this.dark, label: '存档失败，重试保存', press: () => this.save() })
           }
           YardButton({ dark: this.dark, label: '返回大厅', icon: 'back', press: () => this.close() })
+          if (this.mode !== 'load' && this.mode !== 'error') {
+            PocketMedals({ collection: this.collection, dark: this.dark, gameId: this.gameId })
+          }
         }.width('100%').padding(18)
       }.width(Math.min(390, this.layout.pane.width - 18)).constraintSize({ maxHeight: this.layout.pane.height - 18 })
         .backgroundColor(P.paper(this.dark)).borderRadius(24).clip(true)

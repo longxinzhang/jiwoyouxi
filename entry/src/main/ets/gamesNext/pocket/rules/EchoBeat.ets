@@ -17,6 +17,7 @@ export class EchoBeat extends Play {
     const s=this.s;
     s.phase=1;s.elapsed=0;s.selected=-1;s.path=[];s.note='先看清亮起的鼓。';
   }
+  motionKey(): number { return this.s.selected + 2; }
   tick(dt:number):void {
     const s=this.s;
     s.elapsed+=dt;

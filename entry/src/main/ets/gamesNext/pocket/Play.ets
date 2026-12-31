@@ -1,6 +1,8 @@
 // ArkUI renders the same logical 360 vp scene at any pixel density. Each rule
 // owns its state and inputs. No clocks, UI handles or callbacks enter a save.
 export class PlayState {
+  undos: number = 0;
+  pendingAt: number = 0;
   seed: number = 1;
   random: number = 1;
   level: number = 1;
@@ -42,6 +44,7 @@ export interface PlaySave {
   game: string;
   data: string;
   check: number;
+  history?: string[];
 }
 
 // A small corruption check for interrupted local preference writes.
@@ -131,7 +134,9 @@ export abstract class Play {
 
   undo(): boolean {
     if (!this.previous.length || this.s.end !== 0) return false;
+    const undos = this.s.undos + 1;
     this.s = JSON.parse(this.previous.pop() as string) as PlayState;
+    this.s.undos = undos;
     this.effect = 'tap';
     return true;
   }
@@ -161,6 +166,10 @@ export abstract class Play {
   status(): string { return '已走 ' + this.s.steps + ' 步'; }
   playing(): boolean { return this.realTime && this.s.phase > 0 && this.s.end === 0; }
   tick(_seconds: number): void {}
+  // Continuous motion uses every tick. Turn-based games run no timer. Sparse
+  // changes (beats, countdowns and discrete steps) update ArkUI only on change.
+  motionKey(): number { return -1; }
+  mastered(): boolean { return false; }
   drag(_x: number, _y: number, _first: boolean): void {}
 
   // Positive actions address board objects, -1..-6 are the contextual action row.
@@ -195,21 +204,37 @@ export abstract class Play {
 
   serialize(): string {
     const data = JSON.stringify(this.s);
-    const save: PlaySave = { format: 1, game: this.id, data: data, check: saveCheck(this.id + data) };
+    // Bound the restore payload separately from the live history. Never resurrect
+    // an already-settled attempt by undoing a result dialog after a restart.
+    const history = this.s.end ? [] as string[] : this.previous.slice(-24);
+    const save: PlaySave = { format: 1, game: this.id, data: data, history: history,
+      check: saveCheck(this.id + data + history.join('')) };
     return JSON.stringify(save);
   }
 
   restore(raw: string): boolean {
     try {
       const save = JSON.parse(raw) as PlaySave;
+      const history = save.history === undefined ? [] as string[] : save.history;
+      if (!Array.isArray(history) || history.length > 24 || !history.every((item: string) => typeof item === 'string')) return false;
       if (save.format !== 1 || save.game !== this.id || typeof save.data !== 'string' ||
-        save.check !== saveCheck(save.game + save.data)) return false;
+        save.check !== saveCheck(save.game + save.data + history.join(''))) return false;
       const s = JSON.parse(save.data) as PlayState;
       if (!validList(s.cells) || !validList(s.deck) || !validList(s.path) || !validList(s.values) ||
         !Number.isInteger(s.level) || s.level < 1 || ![0,1,2].includes(s.end) ||
         !Number.isInteger(s.seed) || !Number.isInteger(s.random) || !Number.isInteger(s.steps) || s.steps < 0 ||
         !Number.isFinite(s.score) || !Number.isFinite(s.elapsed) || typeof s.note !== 'string') return false;
-      this.previous = [];
+      if (s.undos === undefined) s.undos = 0;
+      if (s.pendingAt === undefined) s.pendingAt = 0;
+      if (!Number.isInteger(s.undos) || s.undos < 0 || !Number.isInteger(s.pendingAt) || s.pendingAt < 0 ||
+        (s.pendingAt > 0 && !s.end)) return false;
+      for (const entry of history) {
+        const previous = JSON.parse(entry) as PlayState;
+        if (previous.seed !== s.seed || previous.level !== s.level || previous.end !== 0 ||
+          !validList(previous.cells) || !validList(previous.deck) || !validList(previous.path) ||
+          !validList(previous.values)) return false;
+      }
+      this.previous = history;
       this.s = s;
       return true;
     } catch (_) {

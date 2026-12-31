@@ -22,6 +22,7 @@ export class Burrow extends Play {
     else this.warn(i===s.values[1]?'兔子是来帮忙的。':'这里已经空了。');
     s.tool++;this.freshPair();
   }
+  motionKey(): number { return this.s.tool; }
   tick(dt:number):void {
     this.s.elapsed+=dt;
     if(this.s.elapsed>=Math.max(.65,1.58-this.s.level*.04-this.s.tool*.035)){

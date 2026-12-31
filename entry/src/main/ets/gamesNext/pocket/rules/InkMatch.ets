@@ -13,6 +13,7 @@ export class InkMatch extends Play {
     s.values=this.shuffled([0,1,2,3]).slice(0,2);
   }
   status():string{return '正确 '+this.s.steps+' / 16    '+Math.ceil(30-this.s.elapsed)+' 秒';}
+  motionKey(): number { return Math.ceil(30 - this.s.elapsed); }
   tick(dt:number):void {
     const s=this.s;
     s.elapsed=Math.min(30,s.elapsed+dt);

@@ -12,6 +12,7 @@ export class QuickCount extends Play {
   status():string {
     return '找 '+Math.min(25,this.s.steps+1)+'    '+this.s.elapsed.toFixed(1)+' 秒   错 '+this.s.tool+' 次';
   }
+  motionKey(): number { return Math.floor(this.s.elapsed * 10); }
   tick(dt:number):void {this.s.elapsed+=dt;}
   tap(i:number):void {
     const s=this.s;

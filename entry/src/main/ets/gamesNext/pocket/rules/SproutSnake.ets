@@ -26,6 +26,7 @@ export class SproutSnake extends Play {
     const d=i<0?[-1,-11,11,1][-i-1]:Math.abs(x)>Math.abs(y)?(x>0?1:-1):(y>0?11:-11);
     if(s.tool!==-d){s.selected=d;s.phase=1;}
   }
+  motionKey(): number { return this.s.path[0]; }
   tick(dt:number):void {
     const s=this.s;
     s.elapsed+=dt;

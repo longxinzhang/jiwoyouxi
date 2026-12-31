@@ -373,6 +373,7 @@ struct Index {
         GameSceneTransition({ role: 'game', sceneDirection: this.sceneDirection }) {
           PocketPage({
             gameId: this.activeGame, dark: this.isDarkMode(), soundEnabled: this.snapshot.soundEnabled,
+            collection: this.achievementState,
             best: this.recordFor(this.activeGame).highScore,
             exitRequest: this.pocketExitRequest, exitToHub: () => this.closeGameAnimated(),
             recordScore: (score: number) => this.recordGameResult(this.activeGame, score),
