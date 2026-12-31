@@ -25,6 +25,7 @@ import { ArcheryBay } from './rules/ArcheryBay';
 import { PaddlePals } from './rules/PaddlePals';
 import { Burrow } from './rules/Burrow';
 import { EchoBeat } from './rules/EchoBeat';
+import { QuickCount } from './rules/QuickCount';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -54,6 +55,7 @@ export function createPlay(id: string): Play {
     case 'paddlePals': return new PaddlePals();
     case 'burrow': return new Burrow();
     case 'echoBeat': return new EchoBeat();
+    case 'quickCount': return new QuickCount();
     default: throw new Error('Unknown game ' + id);
   }
 }
