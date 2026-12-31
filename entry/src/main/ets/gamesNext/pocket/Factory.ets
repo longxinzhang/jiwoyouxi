@@ -32,6 +32,7 @@ import { PaintFlood } from './rules/PaintFlood';
 import { RiverBoat } from './rules/RiverBoat';
 import { BalanceFruit } from './rules/BalanceFruit';
 import { MirrorPath } from './rules/MirrorPath';
+import { WaterJugs } from './rules/WaterJugs';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -68,6 +69,7 @@ export function createPlay(id: string): Play {
     case 'riverBoat': return new RiverBoat();
     case 'balanceFruit': return new BalanceFruit();
     case 'mirrorPath': return new MirrorPath();
+    case 'waterJugs': return new WaterJugs();
     default: throw new Error('Unknown game ' + id);
   }
 }
