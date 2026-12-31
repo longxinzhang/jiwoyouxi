@@ -33,6 +33,7 @@ import { RiverBoat } from './rules/RiverBoat';
 import { BalanceFruit } from './rules/BalanceFruit';
 import { MirrorPath } from './rules/MirrorPath';
 import { WaterJugs } from './rules/WaterJugs';
+import { Patchwork } from './rules/Patchwork';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -70,6 +71,7 @@ export function createPlay(id: string): Play {
     case 'balanceFruit': return new BalanceFruit();
     case 'mirrorPath': return new MirrorPath();
     case 'waterJugs': return new WaterJugs();
+    case 'patchwork': return new Patchwork();
     default: throw new Error('Unknown game ' + id);
   }
 }
