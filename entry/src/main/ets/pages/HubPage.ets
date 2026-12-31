@@ -253,19 +253,30 @@ export struct HubPage {
   }
 
   @Builder
-  GameFilters() {
-    Scroll() {
-      Row({ space: 6 }) {
-        ForEach(this.categories(), (key: string) => {
-          Button(key, { type: ButtonType.Normal }).height(44).padding({ left: 14, right: 14 })
-            .fontSize(14).fontWeight(FontWeight.Medium).borderRadius(16)
-            .backgroundColor(this.session.gameFilter === key ? '#367154' : this.panelColor())
+  FilterRow(names: string[]) {
+    Row({ space: this.layout.contentWidth >= 480 ? 8 : 4 }) {
+      ForEach(names, (key: string) => {
+        Button({ type: ButtonType.Normal }) {
+          Text(key).fontSize(14).fontWeight(FontWeight.Medium).maxLines(1).maxFontSize(15).minFontSize(11)
             .fontColor(this.session.gameFilter === key ? '#FFF7E4' : this.inkColor())
-            .accessibilityText(key + (this.session.gameFilter === key ? '，已选' : ''))
-            .onClick(() => { this.session.gameFilter = key; })
-        }, (key: string) => key)
+        }.height(44).layoutWeight(1).padding(0).borderRadius(16)
+          .backgroundColor(this.session.gameFilter === key ? '#367154' : this.panelColor())
+          .accessibilityText(key + (this.session.gameFilter === key ? '，已选' : ''))
+          .onClick(() => { this.session.gameFilter = key; })
+      }, (key: string) => key)
+    }.width('100%')
+  }
+
+  @Builder
+  GameFilters() {
+    Column({ space: 5 }) {
+      if (this.layout.contentWidth < this.categories().length * 48 - 4 || this.layout.textScale > 1.25) {
+        this.FilterRow(this.categories().slice(0,4))
+        this.FilterRow(this.categories().slice(4))
+      } else {
+        this.FilterRow(this.categories())
       }
-    }.width('100%').align(Alignment.Start).scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
+    }.width(Math.min(this.layout.contentWidth, 690))
   }
 
   @Builder
@@ -273,9 +284,23 @@ export struct HubPage {
     Row({ space: 12 }) {
       Text(favorites ? '我的收藏' : '精选游戏')
         .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.inkColor()).layoutWeight(1)
-      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` : `${this.filtered().length} / ${this.homeModules().length} 款随心玩`)
+      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` :
+        this.session.gameFilter === '全部' ? `${this.homeModules().length} 款随心玩` :
+          `${this.filtered().length} / ${this.homeModules().length} 款`)
         .fontSize(11).fontColor(this.mutedColor()).maxLines(1)
     }.width('100%').padding({ top: 6, bottom: 2 })
+  }
+
+  private gridColumns(favorites: boolean): number {
+    const category = this.session.gameFilter;
+    if (favorites || category === '全部' || category === '经典' || this.layout.columns < 4) return this.layout.columns;
+    // Each new section has six cards. Balance the last row instead of isolating the sixth card.
+    return this.layout.contentWidth >= 1112 * this.layout.textScale ? 6 : 3;
+  }
+
+  private gridWidth(favorites: boolean): number {
+    const n = this.gridColumns(favorites);
+    return (this.layout.contentWidth - this.layout.gap * (n - 1)) / n;
   }
 
   @Builder
@@ -284,12 +309,12 @@ export struct HubPage {
       ForEach(favorites ? this.favoriteModules() : this.filtered(), (game: GameModule, index: number) => {
         HubGameCard({ game: game, subtitle: this.homeTag(game.id),
           detail: favorites ? this.favoriteRecordText(game) : '', favorite: this.isFavorite(game.id),
-          dark: this.isDarkMode(), textScale: this.layout.textScale, cardWidth: this.layout.cardWidth,
+          dark: this.isDarkMode(), textScale: this.layout.textScale, cardWidth: this.gridWidth(favorites),
           launch: (id: string) => this.launchGame(id), toggleFavorite: (id: string) => this.changeFavorite(id) })
-          .width(this.layout.cardWidth)
-          .margin({ right: (index + 1) % this.layout.columns === 0 ? 0 : this.layout.gap,
+          .width(this.gridWidth(favorites))
+          .margin({ right: (index + 1) % this.gridColumns(favorites) === 0 ? 0 : this.layout.gap,
             bottom: this.layout.gap })
-      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter) + this.layout.columns)
+      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter) + this.gridColumns(favorites))
     }.width('100%')
   }
 

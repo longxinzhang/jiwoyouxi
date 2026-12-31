@@ -2,7 +2,7 @@ import { Play, around, series, clamp } from '../Play';
 
 export class MiniSudoku extends Play {
   id: string = 'miniSudoku';
-  help: string = '点空格再选数字，或直接点选下一格。每行、每列和每个双色分区都要有 1 到 4，各用一次。浅底是题面，数字冲突会标红。';
+  help: string = '点空格再选数字，或直接点选下一格。每行、每列和每个 2×2 小宫都要有 1 到 4，各用一次。底色较深的格子是已知数，数字冲突会标红。';
 
   setup(): void {
     const s = this.s;
