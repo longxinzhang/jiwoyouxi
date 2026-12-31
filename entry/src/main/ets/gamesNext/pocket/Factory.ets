@@ -51,6 +51,7 @@ import { KeyMaze } from './rules/KeyMaze';
 import { CatFence } from './rules/CatFence';
 import { PaperKite } from './rules/PaperKite';
 import { MeteorGuard } from './rules/MeteorGuard';
+import { CreekFish } from './rules/CreekFish';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -106,6 +107,7 @@ export function createPlay(id: string): Play {
     case 'catFence': return new CatFence();
     case 'paperKite': return new PaperKite();
     case 'meteorGuard': return new MeteorGuard();
+    case 'creekFish': return new CreekFish();
     default: throw new Error('Unknown game ' + id);
   }
 }
