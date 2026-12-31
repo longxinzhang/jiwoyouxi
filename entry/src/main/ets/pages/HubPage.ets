@@ -6,7 +6,7 @@ import { HubWindow } from '../design/HubWindow';
 import { achievementSummaryForState } from '../shell/AchievementEngine';
 import { AchievementState } from '../shell/AchievementModule';
 import { APPEARANCE_DARK, APPEARANCE_LIGHT, APPEARANCE_SYSTEM, CoopAppSnapshot, GameModule, GameRecord, isGameHidden } from '../shell/GameModule';
-import { GAME_MODULES, moduleById, gameLogoPath } from '../shell/GameRegistry';
+import { GAME_MODULES, moduleById, gameLogoPath, isPocketGame } from '../shell/GameRegistry';
 import { AchievementWall } from './AchievementWall';
 import { HubGameCard } from './HubGameCard';
 import { HubHeroBanner } from './HubHeroBanner';
@@ -198,6 +198,7 @@ export struct HubPage {
           bannerHeight: this.layout.heroHeight, startGame: () => this.launchGame(this.heroGameId()) })
       }
       this.SectionTitle(false)
+      this.GameFilters()
       this.GameGrid(false)
       HubStatsPanel({ playStreak: this.playStreak(), unlockedBadges: this.unlockedBadges(),
         stacked: this.layout.contentWidth < 280 * this.layout.textScale,
@@ -233,12 +234,46 @@ export struct HubPage {
     }.width('100%').alignItems(VerticalAlign.Center)
   }
 
+  private category(game: GameModule): string {
+    return isPocketGame(game.id) ? game.tags[0] : '经典';
+  }
+
+  private categories(): string[] {
+    const list: string[] = ['全部'];
+    this.homeModules().forEach((game: GameModule) => {
+      const category = this.category(game);
+      if (!list.includes(category)) list.push(category);
+    });
+    return list;
+  }
+
+  private filtered(): GameModule[] {
+    return this.homeModules().filter((game: GameModule) =>
+      this.session.gameFilter === '全部' || this.category(game) === this.session.gameFilter);
+  }
+
+  @Builder
+  GameFilters() {
+    Scroll() {
+      Row({ space: 6 }) {
+        ForEach(this.categories(), (key: string) => {
+          Button(key, { type: ButtonType.Normal }).height(44).padding({ left: 14, right: 14 })
+            .fontSize(14).fontWeight(FontWeight.Medium).borderRadius(16)
+            .backgroundColor(this.session.gameFilter === key ? '#367154' : this.panelColor())
+            .fontColor(this.session.gameFilter === key ? '#FFF7E4' : this.inkColor())
+            .accessibilityText(key + (this.session.gameFilter === key ? '，已选' : ''))
+            .onClick(() => { this.session.gameFilter = key; })
+        }, (key: string) => key)
+      }
+    }.width('100%').align(Alignment.Start).scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
+  }
+
   @Builder
   SectionTitle(favorites: boolean) {
     Row({ space: 12 }) {
       Text(favorites ? '我的收藏' : '精选游戏')
         .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.inkColor()).layoutWeight(1)
-      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` : `${this.homeModules().length} 款随心玩`)
+      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` : `${this.filtered().length} / ${this.homeModules().length} 款随心玩`)
         .fontSize(11).fontColor(this.mutedColor()).maxLines(1)
     }.width('100%').padding({ top: 6, bottom: 2 })
   }
@@ -246,7 +281,7 @@ export struct HubPage {
   @Builder
   GameGrid(favorites: boolean) {
     Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Start }) {
-      ForEach(favorites ? this.favoriteModules() : this.homeModules(), (game: GameModule, index: number) => {
+      ForEach(favorites ? this.favoriteModules() : this.filtered(), (game: GameModule, index: number) => {
         HubGameCard({ game: game, subtitle: this.homeTag(game.id),
           detail: favorites ? this.favoriteRecordText(game) : '', favorite: this.isFavorite(game.id),
           dark: this.isDarkMode(), textScale: this.layout.textScale, cardWidth: this.layout.cardWidth,
@@ -254,7 +289,7 @@ export struct HubPage {
           .width(this.layout.cardWidth)
           .margin({ right: (index + 1) % this.layout.columns === 0 ? 0 : this.layout.gap,
             bottom: this.layout.gap })
-      }, (game: GameModule) => game.id)
+      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter) + this.layout.columns)
     }.width('100%')
   }
 

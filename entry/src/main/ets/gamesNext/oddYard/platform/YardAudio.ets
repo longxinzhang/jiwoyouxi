@@ -17,7 +17,7 @@ export class YardAudio {
   private disposed: boolean = false;
   private lastPlayed: Map<string, number> = new Map<string, number>();
 
-  async init(context: common.Context): Promise<void> {
+  async init(context: common.Context, folder: string = 'gamesNext/oddYard/audio/', effects: string[] = EFFECTS): Promise<void> {
     if (!canIUse('SystemCapability.Multimedia.Media.SoundPool') ||
       !canIUse('SystemCapability.Multimedia.Audio.Core')) {
       return;
@@ -30,8 +30,8 @@ export class YardAudio {
       if (this.disposed) { await pool.release(); return; }
       this.pool = pool;
       pool.on('loadComplete', (id: number) => { this.ready.add(id); });
-      for (let i = 0; i < EFFECTS.length && !this.disposed; i += 1) {
-        const path = `gamesNext/oddYard/audio/${EFFECTS[i]}.wav`;
+      for (let i = 0; i < effects.length && !this.disposed; i += 1) {
+        const path = `${folder}${effects[i]}.wav`;
         try {
           const fd = await context.resourceManager.getRawFd(path);
           this.openPaths.add(path);
@@ -39,9 +39,9 @@ export class YardAudio {
           // load() returns an ID before decoding completes; retain the raw descriptor
           // until releasing this game's pool, rather than closing it mid-decode.
           const id = await pool.load(fd.fd, fd.offset, fd.length);
-          this.ids.set(EFFECTS[i], id);
+          this.ids.set(effects[i], id);
         } catch (error) {
-          console.warn(`Odd Yard sound unavailable: ${EFFECTS[i]} ${error}`);
+          console.warn(`Odd Yard sound unavailable: ${effects[i]} ${error}`);
         }
       }
     } catch (error) {

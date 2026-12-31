@@ -7,6 +7,39 @@ import {
   GameAchievementProfile
 } from './AchievementModule';
 
+// An independent medal per game, grouped by the same sections as the lobby.
+const POCKET_MEDALS: string[][] = [
+  ['miniSudoku', '四季数独', '推理', '四季有序'],
+];
+const POCKET_SOURCES: string[] = POCKET_MEDALS.map((row: string[]) => row[0]);
+function collectionGroups(): AchievementGroupDefinition[] {
+  const result: AchievementGroupDefinition[] = [];
+  POCKET_MEDALS.forEach((row: string[]) => {
+    if (!result.some((it: AchievementGroupDefinition) => it.title === row[2])) {
+      result.push({ id: 'pocket-' + row[2], title: row[2], gameId: row[0], placeholderSymbol: '✧' });
+    }
+  });
+  return result;
+}
+
+function collectionProfiles(): GameAchievementProfile[] {
+  return POCKET_SOURCES.map((id: string): GameAchievementProfile => {
+    return { gameId: id, factKeys: ['won','score'], eventTypes: ['sessionEnd'] };
+  });
+}
+
+function collectionMedals(): AchievementDefinition[] {
+  return POCKET_MEDALS.map((r: string[]): AchievementDefinition => {
+    return {
+      id: r[0]+'.first', gameId: r[0], groupId: 'pocket-' + r[2], title: r[3],
+      summary: r[1] + ' · 首胜', detail: '在「' + r[1] + '」完成一次挑战目标。', placeholderSymbol: '✧',
+      badgeAssetPath: 'app/achievements/ach_' + r[0].toLowerCase() + '.svg',
+      progressKind: 'none', target: 1, enabled: true, noticeLevel: 'normal',
+      rule: { type: 'eventFact', eventType: 'sessionEnd', condition: { key: 'won', comparison: 'atLeast', value: 1 } }
+    };
+  });
+}
+
 // Keep the original six-game badge stable as the collection grows.
 export const ACHIEVEMENT_ORIGINAL_GAME_IDS: string[] = [
   'rpsBattle',
@@ -18,7 +51,7 @@ export const ACHIEVEMENT_ORIGINAL_GAME_IDS: string[] = [
 ];
 
 export const ACHIEVEMENT_PRIMARY_GAME_IDS: string[] = [
-  ...ACHIEVEMENT_ORIGINAL_GAME_IDS, 'starPop', 'bloomLines', 'tangram', 'memoryPairs', 'tenGarden', 'oddYard'
+  ...ACHIEVEMENT_ORIGINAL_GAME_IDS, 'starPop', 'bloomLines', 'tangram', 'memoryPairs', 'tenGarden', 'oddYard', ...POCKET_SOURCES
 ];
 
 // Source routes are separate from stable badge/storage IDs. Legacy games cannot report.
@@ -26,7 +59,7 @@ export const ACHIEVEMENT_SOURCE_GAME_IDS: string[] = [
   'starPop',
   'bloomLines',
   'tangram',
-  'rpsBattleNext', 'freecellNext', 'minesweeperNext', 'chicken2048Next', 'tetrisNext', 'suikaNext', 'memoryPairs', 'tenGarden', 'oddYard'
+  'rpsBattleNext', 'freecellNext', 'minesweeperNext', 'chicken2048Next', 'tetrisNext', 'suikaNext', 'memoryPairs', 'tenGarden', 'oddYard', ...POCKET_SOURCES
 ];
 export function isAchievementSourceGameId(gameId: string): boolean {
   return ACHIEVEMENT_SOURCE_GAME_IDS.includes(gameId);
@@ -82,10 +115,12 @@ export const ACHIEVEMENT_GROUPS: AchievementGroupDefinition[] = [
   { id: 'memoryPairs', title: '记忆翻牌 · 庭院寻双', gameId: 'memoryPairs', placeholderSymbol: '❀' },
   { id: 'starPop', title: '消灭星星 · 星星小院', gameId: 'starPop', placeholderSymbol: '✦' },
   { id: 'tenGarden', title: '凑十小院', gameId: 'tenGarden', placeholderSymbol: '✿' },
-  { id: 'oddYard', title: '小院不对劲', gameId: 'oddYard', placeholderSymbol: '◎' }
+  { id: 'oddYard', title: '小院不对劲', gameId: 'oddYard', placeholderSymbol: '◎' },
+  ...collectionGroups()
 ];
 
 export const GAME_ACHIEVEMENT_PROFILES: GameAchievementProfile[] = [
+  ...collectionProfiles(),
   { gameId: 'oddYard', factKeys: ['solved', 'gold'], eventTypes: ['sessionEnd'] },
   { gameId: 'tenGarden', factKeys: ['totalGroups', 'totalWins', 'stage', 'won'], eventTypes: ['milestone', 'sessionEnd'] },
   { gameId: 'starPop', factKeys: ['totalCleared', 'maxGroup', 'score'], eventTypes: ['milestone', 'sessionEnd'] },
@@ -677,7 +712,8 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     badgeAssetPath: 'app/achievements/ach_odd_all.svg', progressKind: 'none', target: 18,
     rule: { type: 'eventFact', eventType: 'sessionEnd', condition: { key: 'solved', comparison: 'atLeast', value: 18 } },
     enabled: true, noticeLevel: 'highlight'
-  }
+  },
+  ...collectionMedals()
 ];
 
 export function achievementDefinitionFor(id: string): AchievementDefinition | undefined {

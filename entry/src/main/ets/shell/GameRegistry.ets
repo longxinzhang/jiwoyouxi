@@ -1,5 +1,18 @@
 import { GameModule } from './GameModule';
 
+function pocketModule(id: string, title: string, category: string, kind: string, subtitle: string): GameModule {
+  return { id: id, title: title, subtitle: subtitle, tags: [category, kind], accent: '#34765D',
+    icon: '✧', highScoreLabel: '最佳得分' };
+}
+
+export const POCKET_MODULES: GameModule[] = [
+  pocketModule('miniSudoku', '四季数独', '推理', '填数', '让行、列和小宫里的数字各不相同'),
+];
+
+export function isPocketGame(id: string): boolean {
+  return POCKET_MODULES.some((g: GameModule) => g.id === id);
+}
+
 export const GAME_MODULES: GameModule[] = [
   {
     id: 'tangram',
@@ -171,7 +184,8 @@ export const GAME_MODULES: GameModule[] = [
     tags: ['观察', '解谜', '手账'],
     accent: '#28745D',
     highScoreLabel: '已解谜题'
-  }
+  },
+  ...POCKET_MODULES
 ];
 
 export function moduleById(id: string): GameModule {
@@ -184,6 +198,7 @@ export function moduleById(id: string): GameModule {
 }
 
 export function gameLogoPath(gameId: string): string {
+  if (isPocketGame(gameId)) return 'gamesNext/pocket/logos/' + gameId + '.svg';
   if (gameId === 'oddYard') return 'gamesNext/oddYard/art/detective.svg';
   if (gameId === 'tenGarden') return 'gamesNext/tenGarden/scene/logo.svg';
   if (gameId === 'starPop') return 'gamesNext/starPop/scene/logo.svg';
