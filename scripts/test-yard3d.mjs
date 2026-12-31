@@ -92,3 +92,20 @@ for(let i=0;i<8;i++){
 }
 assert.equal(miss.s.end,2);
 console.log('Golf: 9/9, strokes and limit passed');
+for(let level=1;level<=6;level++) {
+ const race=create("cushionKart",level), idle=create("cushionKart",level);
+ race.action(2);idle.action(2);run(idle,60);
+ for(let i=0;i<500&&race.active();i++){
+   const a=race.s.state, idx=race.s.objects.findIndex((taken,j)=>!taken&&race.distance(j)>a[0]+1);
+   if(idx!==-1){
+     const target=race.lane(idx)+(race.obstacle(idx)?(race.lane(idx)>0?-2.1:2.1):0);
+     if(target/2.1+1!==race.s.selected)race.action(target/2.1+1<race.s.selected?0:4);
+   }
+   if(!a[4]&&a[3]>=35)race.action(2);
+   else if(!a[4]&&!a[5]&&Math.abs(race.route.bend(a[0]))>.17)race.action(1);
+   race.advance(.1);
+ }
+ assert(race.s.master && race.s.state[8]>0 && race.s.elapsed<29);
+ assert.equal(idle.s.end,level===1?1:2);
+}
+console.log('Kart: six two-lap wins, overtaking and missed podium checks passed');

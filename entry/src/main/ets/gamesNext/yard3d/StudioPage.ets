@@ -58,6 +58,7 @@ export struct StudioPage {
   @State efficient:boolean=false;
   @State level:number=1;
   @State status:string='';
+  @State meter:number=-1;
   @State note:string='';
   @State keys:string[]=[];
   @State pose:number=0;
@@ -187,6 +188,8 @@ export struct StudioPage {
   private update():void {
     if(!this.ready||this.disposed)return;
     const stat=this.game.status();
+    const percent=Math.min(100,Math.round(100*this.game.meter()));
+    if(this.meter!==percent)this.meter=percent;
     const note=this.game.s.note||this.game.help.split('。')[0];
     const labels=this.game.labels();
     if(stat!==this.status)this.status=stat;
@@ -255,7 +258,7 @@ export struct StudioPage {
   }
   private back():void {
     if(this.page==='play'||this.page==='result'||this.page==='error')this.leave();
-    else if(this.page==='guide'||this.page==='awards'||this.page==='levels')this.show(this.previous);
+    else if(this.page==='guide'||this.page==='awards'||this.page==='levels'||this.page==='options')this.show(this.previous);
     else if(this.page==='load')this.leave();
     else this.show('play');
   }
@@ -322,9 +325,9 @@ export struct StudioPage {
   @Builder
   Info(){
     Column({space:2}){
-      Row(){
+      Row({space:10}){
         Text(this.summary()).fontColor(P.ink(this.dark)).fontWeight(FontWeight.Bold)
-          .maxLines(1).minFontSize(11).maxFontSize(17).layoutWeight(1)
+          .maxLines(1).minFontSize(11).maxFontSize(16).layoutWeight(1)
         if(this.page!=='model'){
           Text('最佳 '+this.best).fontSize(12).fontColor(P.amber(this.dark))
         }
@@ -395,6 +398,11 @@ export struct StudioPage {
           .fontSize(12).fontWeight(FontWeight.Medium).fontColor('#FFF5D4')
           .padding({left:11,right:11,top:6,bottom:6}).borderRadius(15).backgroundColor('#B128403A')
       }.position({x:11,y:11}).visibility(this.page==='model'?Visibility.Hidden:Visibility.Visible)
+      if(this.page!=='model' && this.meter>=0){
+        Progress({value:this.meter,total:100,type:ProgressType.Linear})
+          .style({strokeWidth:6}).width('78%').color('#FFCF5D').backgroundColor('#82304038')
+          .position({x:'11%',y:this.layout.view.height-15})
+      }
       Row().width('100%').height('100%').backgroundColor(Color.Transparent)
         .onTouch((e:TouchEvent)=>this.handleSceneTouch(e))
       if(this.graphicsError){
@@ -410,11 +418,11 @@ export struct StudioPage {
   @Builder
   Panel(){
     Scroll(){
-      Column({space:12}){
+      Column({space:this.layout.pane.height<380?8:12}){
         Row({space:10}){
           Image($rawfile(gameLogoPath(this.gameId))).width(46).height(46)
           Text(this.page==='result'?(this.game.s.end===1?'挑战成功':'本局结束'):this.page==='pause'?'歇一会儿':
-            this.page==='awards'?'本游戏成就':this.page==='levels'?'选择关卡':this.page==='error'?'存档未能读取':this.title())
+            this.page==='awards'?'本游戏成就':this.page==='levels'?'选择关卡':this.page==='options'?'音画设置':this.page==='error'?'存档未能读取':this.title())
             .fontSize(21).fontWeight(FontWeight.Bold).fontColor(P.ink(this.dark)).layoutWeight(1)
         }.width('100%')
         if(this.page==='error'){
@@ -422,6 +430,16 @@ export struct StudioPage {
           YardButton({label:'临时游玩，保留原存档',dark:this.dark,press:()=>{
             this.guest=true;this.ready=true;this.start(1);
           }})
+        }else if(this.page==='options'){
+          YardButton({label:'返回',dark:this.dark,icon:'back',press:()=>this.back()})
+          Row({space:8}){
+            YardButton({label:this.music?'音乐开':'音乐关',dark:this.dark,compact:true,
+              press:()=>{this.music=!this.music;this.preference();}}).layoutWeight(1)
+            YardButton({label:this.soundEnabled?'音效开':'音效关',dark:this.dark,compact:true,
+              press:()=>this.updateSound(!this.soundEnabled)}).layoutWeight(1)
+          }.width('100%')
+          YardButton({label:this.efficient?'画质 · 省电':'画质 · 自适应',dark:this.dark,
+            press:()=>{this.efficient=!this.efficient;this.preference();}})
         }else if(this.page==='levels'){
           YardButton({label:'返回',dark:this.dark,icon:'back',press:()=>this.back()})
           Text('选择后从该关重新开始。').fontSize(14).fontColor(P.soft(this.dark)).width('100%')
@@ -450,20 +468,15 @@ export struct StudioPage {
             YardButton({label:'返回大厅',dark:this.dark,icon:'back',compact:true,press:()=>this.leave()}).layoutWeight(1)
           }.width('100%')
           Row({space:8}){
-            YardButton({label:this.music?'音乐开':'音乐关',dark:this.dark,compact:true,
-              press:()=>{this.music=!this.music;this.preference();}}).layoutWeight(1)
-            YardButton({label:this.soundEnabled?'音效开':'音效关',dark:this.dark,compact:true,
-              press:()=>this.updateSound(!this.soundEnabled)}).layoutWeight(1)
+            YardButton({label:'选择关卡',dark:this.dark,icon:'book',compact:true,
+              press:()=>this.details('levels')}).layoutWeight(1).enabled(!this.saving && !this.game.s.pending)
+            YardButton({label:'音画设置',dark:this.dark,compact:true,press:()=>this.details('options')}).layoutWeight(1)
           }.width('100%')
-          YardButton({label:'选择关卡',dark:this.dark,icon:'book',
-            press:()=>this.details('levels')}).enabled(!this.saving && !this.game.s.pending)
-          YardButton({label:this.efficient?'画质 · 省电':'画质 · 自适应',dark:this.dark,
-            press:()=>{this.efficient=!this.efficient;this.preference();}})
         }
         if(this.page==='guide'||this.page==='error'){
           YardButton({label:'返回大厅',icon:'back',dark:this.dark,press:()=>this.leave()})
         }
-      }.width('100%').padding(18)
+      }.width('100%').padding(this.layout.pane.height<380?14:18)
     }.width(Math.min(this.layout.pane.width-28,385)).constraintSize({maxHeight:this.layout.pane.height-30})
       .backgroundColor(P.paper(this.dark)).borderRadius(24).clip(true)
   }

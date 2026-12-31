@@ -7,6 +7,7 @@ function pocketModule(id: string, title: string, category: string, kind: string,
 
 export const STUDIO_MODULES: GameModule[] = [
   pocketModule('chickGolf', '鸡仔高尔夫', '3D', '迷你果岭', '拖动瞄准，借木边反弹，挑战九座果岭'),
+  pocketModule('cushionKart', '鸡仔飞车', '3D', '坐垫竞速', '驾驶坐垫赛车，漂移过弯、收集闪电并冲线'),
 ];
 
 export function isStudioGame(id: string): boolean {

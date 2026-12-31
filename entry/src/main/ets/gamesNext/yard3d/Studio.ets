@@ -31,6 +31,7 @@ export abstract class Studio {
   cue:string='';
   landscape:boolean=false;
   active():boolean {return this.s.phase>0&&!this.s.end;}
+  meter():number {return -1;}
   idle(_dt:number):void {}
   step(_dt:number):void {}
   // Normalized screen coordinates, deltas since the beginning of a gesture.
