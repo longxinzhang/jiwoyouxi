@@ -55,6 +55,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('teaTray', '茶点收纳', '消除', '三消', '按顺序收茶点，三枚相同就打包'),
   pocketModule('quiltBlocks', '拼块清行', '消除', '拼放', '摆放布块，填满一整行或一整列'),
   pocketModule('keyMaze', '钥匙迷宫', '巧移', '探路', '先拿钥匙，再穿过迷宫回家'),
+  pocketModule('catFence', '猫咪围栏', '策略', '围堵', '轮流放下围栏，阻止小猫逃到边缘'),
 ];
 
 const POCKET_IDS: Set<string> = new Set<string>(POCKET_MODULES.map((g: GameModule) => g.id));
