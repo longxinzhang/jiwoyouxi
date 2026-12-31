@@ -11,6 +11,7 @@ import { IceGlide } from './rules/IceGlide';
 import { JuiceSort } from './rules/JuiceSort';
 import { RingTower } from './rules/RingTower';
 import { TileTrail } from './rules/TileTrail';
+import { FenceDuel } from './rules/FenceDuel';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -26,6 +27,7 @@ export function createPlay(id: string): Play {
     case 'juiceSort': return new JuiceSort();
     case 'ringTower': return new RingTower();
     case 'tileTrail': return new TileTrail();
+    case 'fenceDuel': return new FenceDuel();
     default: throw new Error('Unknown game ' + id);
   }
 }
