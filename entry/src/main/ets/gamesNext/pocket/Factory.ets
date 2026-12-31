@@ -24,6 +24,7 @@ import { SproutSnake } from './rules/SproutSnake';
 import { ArcheryBay } from './rules/ArcheryBay';
 import { PaddlePals } from './rules/PaddlePals';
 import { Burrow } from './rules/Burrow';
+import { EchoBeat } from './rules/EchoBeat';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -52,6 +53,7 @@ export function createPlay(id: string): Play {
     case 'archeryBay': return new ArcheryBay();
     case 'paddlePals': return new PaddlePals();
     case 'burrow': return new Burrow();
+    case 'echoBeat': return new EchoBeat();
     default: throw new Error('Unknown game ' + id);
   }
 }

@@ -31,6 +31,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('archeryBay', '海湾投篮', '街机', '投球', '观察篮筐位置，选准力度抛球'),
   pocketModule('paddlePals', '桌上对拍', '街机', '接球', '移动球拍回击，抢先赢下五球'),
   pocketModule('burrow', '萝卜地鼠', '轻玩', '反应', '看准地鼠出洞，别点到小兔'),
+  pocketModule('echoBeat', '回声小鼓', '轻玩', '听记', '看闪光听鼓点，按顺序敲回去'),
 ];
 
 export function isPocketGame(id: string): boolean {
