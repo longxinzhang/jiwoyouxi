@@ -12,7 +12,7 @@ export class Soundtrack {
   private path: string = '';
   private loopId: number = -1;
   private stream: number = -1;
-  private decoded: number = -1;
+  private decoded:Set<number>=new Set<number>();
   private wanted: boolean = false;
   private busy: boolean = false;
   private disposed: boolean = false;
@@ -27,7 +27,7 @@ export class Soundtrack {
       const pool=await media.createSoundPool(1,{ usage: audio.StreamUsage.STREAM_USAGE_GAME, rendererFlags:0 });
       if(this.disposed){await pool.release();return;}
       this.music=pool;
-      pool.on('loadComplete',(value:number)=>{ this.decoded=value;this.ensure(); });
+      pool.on('loadComplete',(value:number)=>{ this.decoded.add(value);this.ensure(); });
       const path=PREFIX+id+'.wav';
       const resource=await ctx.resourceManager.getRawFd(path);
       if(this.disposed){await ctx.resourceManager.closeRawFd(path);return;}
@@ -41,7 +41,7 @@ export class Soundtrack {
     if(!canIUse('SystemCapability.Multimedia.Audio.Renderer'))return;
     const pool=this.music;
     if(!pool || this.busy || this.disposed || !this.wanted || this.stream>=0 ||
-      this.loopId<0 || this.decoded!==this.loopId)return;
+      this.loopId<0 || !this.decoded.has(this.loopId))return;
     this.busy=true;
     const generation=this.generation;
     try {
@@ -72,6 +72,7 @@ export class Soundtrack {
     await this.effects.release();
     if(this.music)await this.music.release().catch(()=>{});
     if(this.path && this.ctx)await this.ctx.resourceManager.closeRawFd(this.path).catch(()=>{});
+    this.decoded.clear();
     this.music=undefined;
   }
 }

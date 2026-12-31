@@ -18,6 +18,7 @@ class Surface {
     std::vector<float> pending;
     bool dying=false;
     bool ready=false;
+    int resizeFrames=0;
     std::atomic<int> state{0};
     void run(void* window) {
         yard::Renderer renderer;
@@ -25,10 +26,12 @@ class Surface {
         std::vector<float> frame;
         for(;;) {
             std::unique_lock<std::mutex> lock(gate);
-            signal.wait(lock,[this]{return dying||ready;});
+            signal.wait(lock,[this]{return dying||ready||resizeFrames;});
             if(dying)break;
-            ready=false;frame.swap(pending);
+            if(ready){ready=false;frame.swap(pending);}
+            if(resizeFrames>0)--resizeFrames;
             lock.unlock();
+            if(frame.empty())continue;
             if (!renderer.render(frame)){state=-1;break;}
             state=1;
         }
@@ -40,9 +43,18 @@ public:
         signal.notify_one();
         if(worker.joinable())worker.join();
     }
+    void resize(){
+        // The new window dimensions may become available only after one buffer swap.
+        // Refresh the retained world even when gameplay is currently paused.
+        {std::lock_guard<std::mutex> lock(gate);resizeFrames=2;}
+        signal.notify_one();
+    }
     int submit(const float* data,size_t count) {
-        {std::lock_guard<std::mutex> lock(gate);pending.assign(data,data+count);ready=true;}
-        signal.notify_one();return state.load();
+        bool skipped=false;
+        {std::lock_guard<std::mutex> lock(gate);skipped=ready;pending.assign(data,data+count);ready=true;}
+        signal.notify_one();
+        const int current=state.load();
+        return current==1 && skipped?2:current;
     }
 };
 using Component=OH_NativeXComponent;
@@ -60,8 +72,13 @@ void destroyed(Component* c,void*) {
         if(it!=surfaces.end()){stopped=std::move(it->second);surfaces.erase(it);}
     }
 }
+void changed(Component* c,void*) {
+    std::lock_guard<std::mutex> lock(guard);
+    const auto it=surfaces.find(c);
+    if(it!=surfaces.end())it->second->resize();
+}
 void noop(Component*,void*){}
-OH_NativeXComponent_Callback hooks={created,noop,destroyed,noop};
+OH_NativeXComponent_Callback hooks={created,changed,destroyed,noop};
 napi_value submit(napi_env env,napi_callback_info info){
     size_t n=1; napi_value args[1]={},result=nullptr;
     void* self=nullptr;

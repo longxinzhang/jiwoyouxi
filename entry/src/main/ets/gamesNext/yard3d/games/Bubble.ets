@@ -34,6 +34,11 @@ export class Bubble extends Studio {
     this.s.note='向上拖动起步，左右掌握平衡。';
     this.cancel();
   }
+  protected validSnapshot():boolean {
+    const s=this.s,a=s.state;
+    return s.selected===0&&s.phase<=2&&a[1]>=0&&a[1]<this.extent+1&&Number.isInteger(a[5])&&
+      a[5]>=0&&a[5]<=3&&(a[6]===0||a[6]===this.mid)&&s.objects.every((n:number)=>n===0||n===1);
+  }
   private center(d:number):number {
     const t=limit(d/6,0,this.path.length-1.000001);
     const i=Math.floor(t),f=t-i;
@@ -156,7 +161,8 @@ export class Bubble extends Studio {
       }
     }
     for(const side of [-1,1]){
-      g.flag(this.center(this.mid)+side*2.28,this.height(this.mid),-this.mid,1.46,a[6]?0x76DE79:0x4375CC);
+      if(z<this.mid+1.3)g.flag(this.center(this.mid)+side*2.55-.112,this.height(this.mid),-this.mid,
+        1.18,a[6]?0x76DE79:0x4375CC);
       g.part(2,this.center(finish)+side*2.43,this.height(finish)+1.6,-finish,.125,1.6,.125,0xF5A742);
     }
     g.box(this.center(finish),this.height(finish)+3.2,-finish,2.73,.32,.165,0xD6574B);

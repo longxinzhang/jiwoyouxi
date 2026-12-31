@@ -46,6 +46,11 @@ export class Lens extends Studio {
     this.s.note='转动画面，让两座桥头的金环重合。';
     this.touched=false;
   }
+  protected validSnapshot():boolean {
+    const s=this.s;
+    return s.phase<=3&&s.selected>=0&&s.selected<this.route.length&&Number.isInteger(s.state[0])&&
+      (s.state[1]===0||s.state[1]===1)&&s.state[4]>=0&&s.state[4]<=1;
+  }
   labels():string[]{return ['左转',this.s.state[1]?'低视角':'高视角','过桥','提示','右转'];}
   status():string {
     const s=this.s;

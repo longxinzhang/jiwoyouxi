@@ -71,6 +71,11 @@ export class Kart extends Studio {
     this.s.note='点发车，左右换道收闪电，避开锥桶。';
     this.cancel();
   }
+  protected validSnapshot():boolean {
+    const s=this.s;
+    return s.phase<=1&&s.selected>=0&&s.selected<3&&s.state[0]>=0&&s.state[0]<=this.route.length*2+1&&
+      s.objects.every((n:number)=>n===0||n===1);
+  }
   private rank():number {
     const a=this.s.state;
     return 1+Number(a[9]>a[0])+Number(a[10]>a[0])+Number(a[11]>a[0]);

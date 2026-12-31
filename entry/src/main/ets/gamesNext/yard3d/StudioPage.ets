@@ -216,6 +216,7 @@ export struct StudioPage {
       const ok=surface.present(this.scene.finish().buffer as ArrayBuffer);
       if(ok<0||(!ok&&++this.raf>100))this.failGraphics();
       if(ok>0)this.raf=0;
+      if(ok===2)this.slow=Math.min(60,this.slow+6);
     }catch(_){this.failGraphics();}
   }
   private failGraphics():void {
@@ -371,12 +372,32 @@ export struct StudioPage {
   }
 
   @Builder
+  FoldBook(){
+    Stack(){
+      Scroll(){
+        Column({space:12}){
+          Row({space:8}){
+            Image($rawfile(P.icon('book',this.dark))).width(23).height(23)
+            Text('玩法手册').fontSize(19).fontWeight(FontWeight.Bold).fontColor(P.pine(this.dark))
+          }.width('100%')
+          Text(this.game.help).fontSize(15).lineHeight(24).fontColor(P.ink(this.dark)).width('100%')
+          Text('本游戏成就').fontSize(17).fontWeight(FontWeight.Bold).fontColor(P.pine(this.dark)).width('100%')
+          PocketMedals({gameId:this.gameId,collection:this.collection,dark:this.dark})
+        }.padding(14).width('100%')
+      }.width(Math.min(410,this.layout.book.width-20))
+        .constraintSize({maxHeight:this.layout.book.height-22}).backgroundColor(P.fern(this.dark))
+        .clip(true).borderRadius(20)
+    }.width(this.layout.book.width).height(this.layout.book.height)
+      .position({x:this.layout.book.x,y:this.layout.book.y})
+  }
+
+  @Builder
   Controls(){
     Column({space:this.layout.high?16:5}){
       this.Header()
       if(this.layout.high){
         Image($rawfile(gameLogoPath(this.gameId))).width(78).height(78).draggable(false)
-        Text(this.game.names[(this.level-1)%this.game.names.length]).fontSize(23).fontColor(P.ink(this.dark)).fontWeight(FontWeight.Bold)
+        Text(this.page==='model'?('姿势 '+(this.pose+1)+' / '+this.poses.length):this.game.names[(this.level-1)%this.game.names.length]).fontSize(23).fontColor(P.ink(this.dark)).fontWeight(FontWeight.Bold)
       }
       if(!this.layout.dual){
         Row().height(this.layout.view.height).width('100%').hitTestBehavior(HitTestMode.None)
@@ -502,6 +523,7 @@ export struct StudioPage {
           .position({x:this.layout.pane.x,y:this.layout.pane.y})
       }else{
         Stack({alignContent:Alignment.TopStart}){
+          if(this.layout.book.width>0){this.FoldBook()}
           this.Controls()
           this.Surface()
         }.width('100%').height('100%').enabled(this.page==='play'||this.page==='model')

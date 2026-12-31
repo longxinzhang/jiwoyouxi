@@ -66,23 +66,27 @@ export abstract class Studio {
       left-=stride;
     }
   }
+  protected validSnapshot():boolean {return true;}
   save():string {return JSON.stringify(this.s);}
   restore(raw:string):boolean {
     try{
       const r=JSON.parse(raw) as Round;
       if(!r||!Number.isInteger(r.level)||r.level<1||r.level>100000||
         !Array.isArray(r.state)||!Array.isArray(r.objects)||r.objects.length>512||
-        !r.state.every((v:number)=>Number.isFinite(v))||!r.objects.every((v:number)=>Number.isFinite(v))||
+        !r.state.every((v:number)=>Number.isFinite(v)&&Math.abs(v)<1e8)||!r.objects.every((v:number)=>Number.isFinite(v))||
         ![0,1,2].includes(r.end)||!Number.isInteger(r.phase)||r.phase<0||
         !Number.isInteger(r.moves)||r.moves<0||!Number.isFinite(r.elapsed)||r.elapsed<0||
         !Number.isInteger(r.points)||r.points<0||typeof r.note!=='string'||
         typeof r.master!=='boolean'||!Number.isFinite(r.pending)||!Number.isInteger(r.selected))return false;
       const old=this.s;
       this.newRound(r.level);
-      if(this.s.state.length!==r.state.length||this.s.objects.length!==r.objects.length){
+      const expected=this.s;
+      this.s=r;
+      if(expected.state.length!==r.state.length||expected.objects.length!==r.objects.length||
+        r.pending<0||(!r.end&&r.pending>0)||(r.end>0&&r.phase!==0)||!this.validSnapshot()){
+        this.newRound(old.level);
         this.s=old;return false;
       }
-      this.s=r;
       this.cancel();
       return true;
     }catch(_){return false;}

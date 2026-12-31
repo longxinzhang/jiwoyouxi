@@ -473,8 +473,9 @@ await test('home preserves the Star Pop order and appends Ten Garden while Tangr
  const hub=main('pages/HubPage.ets');const source=['shell/GameModule.ets','shell/GameRegistry.ets'].map(main).join('\n')+'\n'+
   ['HOME_GAME_ORDER','HIDDEN_HOME_GAME_IDS'].map(n=>hub.match(new RegExp('const '+n+': string\\[\\] = \\[[\\s\\S]*?\\];'))[0]).join('\n')+
   '\nclass Hub {\n'+method(hub,'homeModules')+'\n}';
- const h=vm.runInNewContext(ts(source)+'\n({Hub,gameLogoPath})');const ids=Array.from(new h.Hub().homeModules(),g=>g.id);
- assert.deepEqual(ids,['suikaNext','minesweeperNext','tetrisNext','chicken2048Next','freecellNext','rpsBattleNext','bloomLines','memoryPairs','starPop','tenGarden']);
+ const h=vm.runInNewContext(ts(source)+'\n({Hub,gameLogoPath,POCKET_MODULES,STUDIO_MODULES})');const ids=Array.from(new h.Hub().homeModules(),g=>g.id);
+ assert.deepEqual(ids,['suikaNext','minesweeperNext','tetrisNext','chicken2048Next','freecellNext','rpsBattleNext','bloomLines','memoryPairs','starPop','tenGarden','oddYard',
+  ...h.POCKET_MODULES.map(g=>g.id),...h.STUDIO_MODULES.map(g=>g.id)]);
  assert.ok(!ids.includes('tangram'));assert.equal(h.gameLogoPath('starPop'),'gamesNext/starPop/scene/logo.svg');
  const index=main('pages/Index.ets');assert.match(index,/activeGame === 'starPop'[\s\S]*?starPopExitRequest/);assert.match(index,/StarPage\(\{/);
 });

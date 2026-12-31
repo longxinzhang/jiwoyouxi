@@ -24,7 +24,7 @@ const tier=(state,id,suffix)=>state.progresses.find(p=>p.achievementId===id+'.'+
 const intro=api.achievementSummaryForState(api.emptyAchievementState());
 assert.equal(intro.total,37+(registered.length+api.STUDIO_MODULES.length)*3);
 
-for(const m of registered){
+for(const m of [...registered,...api.STUDIO_MODULES]){
   const id=m.id;
   assert(available(api.gameLogoPath(id)),id+' missing art');
   assert(available('app/achievements/ach_'+id.toLowerCase()+'.svg'));
@@ -55,6 +55,7 @@ for(const m of registered){
   assert.equal(api.applyAchievementEvent(third.state,session(2,1,1)).newlyUnlocked.length,0);
   const group=api.achievementGroupsForState(third.state,'unlocked').find(g=>g.definition.gameId===id);
   assert.equal(group.items.length,3,id);
+  if(api.STUDIO_MODULES.includes(m))continue;
   for(let seed=1;seed<=8;seed++){
     const g=start(id,seed,seed*70429);
     assert.equal(g.id,id);

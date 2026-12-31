@@ -22,6 +22,9 @@ const sourceFiles = [
   'entry/src/main/ets/games/rpsBattle/RpsBattleTraitorSystem.ets',
   'entry/src/main/ets/games/rpsBattle/RpsBattleSnapSystem.ets',
   'entry/src/main/ets/games/rpsBattle/RpsBattleObstacleSystem.ets',
+  'entry/src/main/ets/games/rpsBattle/RpsBattleBountySystem.ets',
+  'entry/src/main/ets/games/rpsBattle/RpsBattleGodHandSystem.ets',
+  'entry/src/main/ets/games/rpsBattle/RpsBattleTenAgainstOneSystem.ets',
   'entry/src/main/ets/games/rpsBattle/RpsBattleEngine.ets'
 ];
 
@@ -42,6 +45,8 @@ globalThis.__rpsBattleLastStand = {
   RPS_BATTLE_LAST_STAND_REVIVE_DELAY_SEC,
   RPS_BATTLE_LAST_STAND_REINFORCEMENT_COOLDOWN_SEC,
   RpsBattleLastStandSystem,
+  rpsBattleDefaultEnhancementSelection,
+  rpsBattleDefaultMechanicSelection,
   RpsBattleEngine
 };
 `, context);
@@ -240,7 +245,9 @@ test('快照不反向修改系统状态', () => {
 test('存在复活印记时引擎不会立即按清场结算', () => {
   const options = {
     modeKey: 'zones',
+    enhancements: L.rpsBattleDefaultEnhancementSelection('zones'),
     mechanics: {
+      ...L.rpsBattleDefaultMechanicSelection('zones'),
       blackHole: false,
       lastStand: true
     },

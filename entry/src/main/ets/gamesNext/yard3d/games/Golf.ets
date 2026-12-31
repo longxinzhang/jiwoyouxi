@@ -35,6 +35,10 @@ export class Golf extends Studio {
     this.aim();
     if(this.stage>0)this.s.state[5]=.62;
   }
+  protected validSnapshot():boolean {
+    const s=this.s;
+    return s.selected===0&&s.phase<=1&&s.moves<=8&&s.state[5]>=0&&s.state[5]<=1;
+  }
   private aim():void {
     const a=this.s.state;
     a[4]=Math.atan2(this.course.x-a[0],a[1]-this.course.z);

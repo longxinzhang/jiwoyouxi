@@ -39,6 +39,11 @@ for(const id of games) {
     const copy=create(id);
     assert(copy.restore(g.save()) && copy.save()===g.save());
     assert(!copy.restore('{}'));
+    assert(!copy.restore(JSON.stringify({...g.s,selected:999})));
+    assert(!copy.restore(JSON.stringify({...g.s,phase:90})));
+    assert(!copy.restore(JSON.stringify({...g.s,state:[...g.s.state,2]})));
+    assert.equal(copy.save(),g.save());
+    scene(copy);
     assert(!copy.restore(g.save().replace('"level":'+l,'"level":-1')));
     assert(g.status() && g.labels().length<=5);
     for(const asp of [.72,1,1.36,2.36])scene(g,asp,asp>1);
@@ -68,7 +73,8 @@ for(const [w,h,folds=[]] of [[320,568],[390,844],[568,320],[640,360],[872,420],[
     const l=studioLayout(w,h,insets,folds,drive);
     assert(!l.tiny,w+' x '+h);
     assert(l.hud.height>217 && l.hud.width>=242);
-    for(const p of [l.view,l.hud,l.pane]){
+    assert.equal(l.book.width>0,folds.length===2);
+    for(const p of [l.view,l.hud,l.pane,...(l.book.width>0?[l.book]:[])]){
       assert(p.x>=0 && p.y>=24 && p.x+p.width<=w+.01 && p.y+p.height<=h-15.99);
       for(const f of folds)assert(p.x>=f.x+f.width||p.x+p.width<=f.x||p.y>=f.y+f.height||p.y+p.height<=f.y);
     }
@@ -86,6 +92,13 @@ for(const [i,shots] of golfInputs.entries()){
   }
   assert(golf.s.end===1 && golf.s.master,'golf '+(i+1));
 }
+const water=create('chickGolf',3);
+for(let i=0;i<6;i++)water.action(4);
+water.action(2);run(water,6);
+assert.equal(water.cue,'splash');
+assert.equal(water.s.state[0],0);
+assert.equal(water.s.state[1],4);
+assert.equal(water.s.moves,1);
 const miss=create('chickGolf');
 for(let i=0;i<8;i++){
   miss.touch(.25,.1,0,0,0);miss.touch(.3,.22,.39,.12,2);run(miss,8);
@@ -186,3 +199,31 @@ assert.equal(burnt.s.selected,-1);
 run(burnt,95);
 assert.equal(burnt.s.end,2);
 console.log('Bistro: all 9 shifts, 10 recipes, early lift, heat, burnt food and closing time passed');
+
+const musicSource=readFileSync(base+'platform/Soundtrack.ets','utf8')
+  .replace(/^import .*$/gm,'').replace(/^export /gm,'');
+let notify,plays=0,stops=0,closed=0,releases=0;
+const pool={
+  on(name,fn){if(name==='loadComplete')notify=fn;},
+  async load(){notify(4);return 4;},
+  async play(key,options){assert.equal(key,4);assert.equal(options.loop,-1);return ++plays;},
+  async stop(){stops++;},async release(){releases++;}
+};
+const Context=runInNewContext(stripTypeScriptTypes(musicSource)+'\n;Soundtrack',{
+  canIUse:()=>true,console,
+  media:{createSoundPool:async()=>pool},
+  audio:{StreamUsage:{STREAM_USAGE_GAME:1},AudioRendererRate:{RENDER_RATE_NORMAL:0}},
+  YardAudio:class {init(){}setEnabled(){}async release(){}}
+});
+const song=new Context();
+await song.init({resourceManager:{async getRawFd(){return {fd:2,offset:1,length:112000};},async closeRawFd(){closed++;}}},'nightBistro');
+// A different effect can finish loading between a paused restore and the first play.
+notify(9);song.configure(true,true);await new Promise(resolve=>setImmediate(resolve));
+assert.equal(plays,1);
+song.configure(false,false);song.configure(true,true);await new Promise(resolve=>setImmediate(resolve));
+assert.equal(plays,2);
+song.configure(false,true);song.configure(true,true);song.configure(false,false);
+await new Promise(resolve=>setImmediate(resolve));
+await song.release();
+assert.equal(closed,1);assert.equal(stops,plays);assert.equal(releases,1);
+console.log('Soundtrack: delayed callbacks, pause, resume, rapid mute and descriptor release passed');

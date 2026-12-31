@@ -4,6 +4,7 @@ export interface StudioLayout {
   view:YardRect;
   hud:YardRect;
   pane:YardRect;
+  book:YardRect;
   dual:boolean;
   tiny:boolean;
   high:boolean;
@@ -19,6 +20,7 @@ export function studioLayout(w:number,h:number,insets:YardInsets,folds:YardCreas
   let p=available.length?available[0]:panes[0];
   const tiny=!available.length;
   const spare=available.find((q:YardRect)=>q!==p && q.width>=270 && q.height>=251);
+  let book=rect(0,0,0,0);
   let hud=p;
   let view=p;
   const dual=spare!==undefined || (p.width>=645 && p.width>p.height*.88) || (p.width>=505 && p.height<390);
@@ -27,6 +29,7 @@ export function studioLayout(w:number,h:number,insets:YardInsets,folds:YardCreas
     else hud=spare;
     if(available.length===3 && available.every((q:YardRect)=>q.width>=270 && q.height>=251)) {
       const ordered=available.slice().sort((a:YardRect,b:YardRect)=>a.x-b.x+a.y-b.y);
+      book=ordered[0];
       view=ordered[1];
       hud=ordered[2];
       p=ordered[1];
@@ -52,5 +55,5 @@ export function studioLayout(w:number,h:number,insets:YardInsets,folds:YardCreas
     hud=rect(x,p.y+gap,vw,vh+223);
     view=rect(x,p.y+gap+53,vw,vh);
   }
-  return {view:view,hud:hud,pane:p,dual:dual,tiny:tiny||view.width<212||view.height<156,high:dual&&hud.height>=470};
+  return {view:view,hud:hud,pane:p,book:book,dual:dual,tiny:tiny||view.width<212||view.height<156,high:dual&&hud.height>=470};
 }

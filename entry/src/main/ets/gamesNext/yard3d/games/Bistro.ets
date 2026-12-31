@@ -33,6 +33,13 @@ export class Bistro extends Studio {
     s.selected=-1;
     this.prompt();
   }
+  protected validSnapshot():boolean {
+    const s=this.s,a=s.state;
+    return s.objects.every((numberId:number,i:number)=>numberId===SHIFTS[this.stage][i])&&
+      s.phase<=1&&s.selected>=-1&&s.selected<=2&&s.moves<=s.objects.length&&a[0]>=0&&
+      Number.isInteger(a[2])&&a[2]>=0&&a[2]<=this.recipe.length&&Number.isInteger(a[4])&&a[4]>=0&&
+      (s.selected===-1||this.recipe[a[2]]===s.selected);
+  }
   labels():string[]{return ['鸡蛋','饭团','起锅','鲜鱼','上菜'];}
   status():string {
     const s=this.s,a=s.state;
