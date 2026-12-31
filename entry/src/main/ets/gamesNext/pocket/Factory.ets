@@ -40,6 +40,7 @@ import { MentalDash } from './rules/MentalDash';
 import { ChangeShop } from './rules/ChangeShop';
 import { PieSlice } from './rules/PieSlice';
 import { DropFour } from './rules/DropFour';
+import { Biscuit } from './rules/Biscuit';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -84,6 +85,7 @@ export function createPlay(id: string): Play {
     case 'changeShop': return new ChangeShop();
     case 'pieSlice': return new PieSlice();
     case 'dropFour': return new DropFour();
+    case 'biscuit': return new Biscuit();
     default: throw new Error('Unknown game ' + id);
   }
 }
