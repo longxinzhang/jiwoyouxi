@@ -5,6 +5,7 @@ import { TentGrove } from './rules/TentGrove';
 import { FloralCode } from './rules/FloralCode';
 import { CanalSpin } from './rules/CanalSpin';
 import { TwentyFour } from './rules/TwentyFour';
+import { InkTrail } from './rules/InkTrail';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -14,6 +15,7 @@ export function createPlay(id: string): Play {
     case 'floralCode': return new FloralCode();
     case 'canalSpin': return new CanalSpin();
     case 'twentyFour': return new TwentyFour();
+    case 'inkTrail': return new InkTrail();
     default: throw new Error('Unknown game ' + id);
   }
 }
