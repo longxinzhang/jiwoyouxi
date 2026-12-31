@@ -9,6 +9,7 @@ import { InkTrail } from './rules/InkTrail';
 import { BarnPush } from './rules/BarnPush';
 import { IceGlide } from './rules/IceGlide';
 import { JuiceSort } from './rules/JuiceSort';
+import { RingTower } from './rules/RingTower';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -22,6 +23,7 @@ export function createPlay(id: string): Play {
     case 'barnPush': return new BarnPush();
     case 'iceGlide': return new IceGlide();
     case 'juiceSort': return new JuiceSort();
+    case 'ringTower': return new RingTower();
     default: throw new Error('Unknown game ' + id);
   }
 }
