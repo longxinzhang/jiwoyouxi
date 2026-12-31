@@ -18,7 +18,7 @@ export const ACHIEVEMENT_ORIGINAL_GAME_IDS: string[] = [
 ];
 
 export const ACHIEVEMENT_PRIMARY_GAME_IDS: string[] = [
-  ...ACHIEVEMENT_ORIGINAL_GAME_IDS, 'starPop', 'bloomLines', 'tangram', 'memoryPairs', 'tenGarden'
+  ...ACHIEVEMENT_ORIGINAL_GAME_IDS, 'starPop', 'bloomLines', 'tangram', 'memoryPairs', 'tenGarden', 'oddYard'
 ];
 
 // Source routes are separate from stable badge/storage IDs. Legacy games cannot report.
@@ -26,7 +26,7 @@ export const ACHIEVEMENT_SOURCE_GAME_IDS: string[] = [
   'starPop',
   'bloomLines',
   'tangram',
-  'rpsBattleNext', 'freecellNext', 'minesweeperNext', 'chicken2048Next', 'tetrisNext', 'suikaNext', 'memoryPairs', 'tenGarden'
+  'rpsBattleNext', 'freecellNext', 'minesweeperNext', 'chicken2048Next', 'tetrisNext', 'suikaNext', 'memoryPairs', 'tenGarden', 'oddYard'
 ];
 export function isAchievementSourceGameId(gameId: string): boolean {
   return ACHIEVEMENT_SOURCE_GAME_IDS.includes(gameId);
@@ -81,10 +81,12 @@ export const ACHIEVEMENT_GROUPS: AchievementGroupDefinition[] = [
   { id: 'bloomLines', title: '五子连珠 · 花窗连珠', gameId: 'bloomLines', placeholderSymbol: '✿' },
   { id: 'memoryPairs', title: '记忆翻牌 · 庭院寻双', gameId: 'memoryPairs', placeholderSymbol: '❀' },
   { id: 'starPop', title: '消灭星星 · 星星小院', gameId: 'starPop', placeholderSymbol: '✦' },
-  { id: 'tenGarden', title: '凑十小院', gameId: 'tenGarden', placeholderSymbol: '✿' }
+  { id: 'tenGarden', title: '凑十小院', gameId: 'tenGarden', placeholderSymbol: '✿' },
+  { id: 'oddYard', title: '小院不对劲', gameId: 'oddYard', placeholderSymbol: '◎' }
 ];
 
 export const GAME_ACHIEVEMENT_PROFILES: GameAchievementProfile[] = [
+  { gameId: 'oddYard', factKeys: ['solved', 'gold'], eventTypes: ['sessionEnd'] },
   { gameId: 'tenGarden', factKeys: ['totalGroups', 'totalWins', 'stage', 'won'], eventTypes: ['milestone', 'sessionEnd'] },
   { gameId: 'starPop', factKeys: ['totalCleared', 'maxGroup', 'score'], eventTypes: ['milestone', 'sessionEnd'] },
   { gameId: 'memoryPairs', factKeys: ['totalPairs', 'totalTables', 'pairs', 'attempts'], eventTypes: ['milestone', 'sessionEnd'] },
@@ -653,6 +655,27 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     placeholderSymbol: '✿', badgeAssetPath: 'app/achievements/ach_ten_collector.svg',
     progressKind: 'none', target: 12,
     rule: { type: 'eventFact', eventType: 'any', condition: { key: 'totalGroups', comparison: 'atLeast', value: 12 } },
+    enabled: true, noticeLevel: 'highlight'
+  },
+  {
+    id: 'oddYard.start', groupId: 'oddYard', gameId: 'oddYard', title: '小院访客',
+    summary: '解开第一题', detail: '解开小院里的第一道谜题，允许使用提示。', placeholderSymbol: '◎',
+    badgeAssetPath: 'app/achievements/ach_odd_start.svg', progressKind: 'none', target: 1,
+    rule: { type: 'eventFact', eventType: 'sessionEnd', condition: { key: 'solved', comparison: 'atLeast', value: 1 } },
+    enabled: true, noticeLevel: 'normal'
+  },
+  {
+    id: 'oddYard.gold', groupId: 'oddYard', gameId: 'oddYard', title: '火眼金睛',
+    summary: '收获一枚金章', detail: '任意一题全程不用提示解开。', placeholderSymbol: '◎',
+    badgeAssetPath: 'app/achievements/ach_odd_gold.svg', progressKind: 'none', target: 1,
+    rule: { type: 'eventFact', eventType: 'sessionEnd', condition: { key: 'gold', comparison: 'atLeast', value: 1 } },
+    enabled: true, noticeLevel: 'normal'
+  },
+  {
+    id: 'oddYard.all', groupId: 'oddYard', gameId: 'oddYard', title: '侦探毕业',
+    summary: '集齐 18 枚印章', detail: '解开三个章节的全部谜题，印章颜色不限。', placeholderSymbol: '◎',
+    badgeAssetPath: 'app/achievements/ach_odd_all.svg', progressKind: 'none', target: 18,
+    rule: { type: 'eventFact', eventType: 'sessionEnd', condition: { key: 'solved', comparison: 'atLeast', value: 18 } },
     enabled: true, noticeLevel: 'highlight'
   }
 ];

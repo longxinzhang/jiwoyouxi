@@ -1,3 +1,4 @@
+import { OddYardPage } from '../gamesNext/oddYard/OddYardPage';
 import { StarPage } from '../gamesNext/starPop/StarPage';
 import { TenPage } from '../gamesNext/tenGarden/TenPage';
 import { HubSession } from '../design/HubSession';
@@ -72,6 +73,7 @@ struct Index {
   @State activeGame: string = 'hub';
   @State bloomLinesExitRequest: number = 0;
   @State starPopExitRequest: number = 0;
+  @State oddYardExitRequest: number = 0;
   @State tenGardenExitRequest: number = 0;
   @State memoryPairsExitRequest: number = 0;
   @State tangramExitRequest: number = 0;
@@ -131,6 +133,10 @@ struct Index {
   }
 
   onBackPress(): boolean {
+    if (this.activeGame === 'oddYard') {
+      this.oddYardExitRequest += 1;
+      return true;
+    }
     if (this.activeGame === 'tenGarden') {
       this.tenGardenExitRequest += 1;
       return true;
@@ -352,6 +358,17 @@ struct Index {
             exitRequest: this.tenGardenExitRequest,
             exitToHub: () => this.closeGameAnimated(),
             recordScore: (boards: number) => this.recordGameResult('tenGarden', boards),
+            updateSound: (enabled: boolean) => this.updateSound(enabled),
+            reportAchievementEvent: (event: AchievementEvent) => this.reportAchievementEvent(event)
+          })
+        }
+      } else if (this.activeGame === 'oddYard') {
+        GameSceneTransition({ role: 'game', sceneDirection: this.sceneDirection }) {
+          OddYardPage({
+            dark: this.isDarkMode(), soundEnabled: this.snapshot.soundEnabled,
+            exitRequest: this.oddYardExitRequest,
+            exitToHub: () => this.closeGameAnimated(),
+            recordScore: (boards: number) => this.recordGameResult('oddYard', boards),
             updateSound: (enabled: boolean) => this.updateSound(enabled),
             reportAchievementEvent: (event: AchievementEvent) => this.reportAchievementEvent(event)
           })

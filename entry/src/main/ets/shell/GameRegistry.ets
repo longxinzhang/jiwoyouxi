@@ -162,6 +162,15 @@ export const GAME_MODULES: GameModule[] = [
     tags: ['凑十', '解谜', '休闲'],
     accent: '#28745D',
     highScoreLabel: '完成棋盘'
+  },
+  {
+    id: 'oddYard',
+    title: '小院不对劲',
+    subtitle: '观察小院的细小变化，解开十八个谜题',
+    icon: '◎',
+    tags: ['观察', '解谜', '手账'],
+    accent: '#28745D',
+    highScoreLabel: '已解谜题'
   }
 ];
 
@@ -175,6 +184,7 @@ export function moduleById(id: string): GameModule {
 }
 
 export function gameLogoPath(gameId: string): string {
+  if (gameId === 'oddYard') return 'gamesNext/oddYard/art/detective.svg';
   if (gameId === 'tenGarden') return 'gamesNext/tenGarden/scene/logo.svg';
   if (gameId === 'starPop') return 'gamesNext/starPop/scene/logo.svg';
   if (gameId === 'memoryPairs') return 'gamesNext/memoryGarden/scene/logo.svg';
