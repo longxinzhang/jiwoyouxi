@@ -20,6 +20,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('tileTrail', '归位拼板', '巧移', '滑块', '借一个空位把数字排回原位'),
   pocketModule('fenceDuel', '圈地小院', '棋桌', '围地', '在圆点之间修篱笆，围出更多小院'),
   pocketModule('flipPond', '黑白池塘', '棋桌', '翻棋', '夹住对手的棋子，让池塘变色'),
+  pocketModule('pegHill', '孔明跳珠', '棋桌', '跳子', '跳过相邻珠子，争取只留一颗'),
 ];
 
 export function isPocketGame(id: string): boolean {
