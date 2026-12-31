@@ -18,6 +18,7 @@ const POCKET_MEDALS: string[][] = [
   ['inkTrail', '一笔花径', '巧移', '笔墨生花'],
   ['barnPush', '仓库运粮', '巧移', '满仓收获'],
   ['iceGlide', '冰湖取星', '巧移', '冰上寻星'],
+  ['juiceSort', '果汁分杯', '巧移', '分杯高手'],
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((row: string[]) => row[0]);
 function collectionGroups(): AchievementGroupDefinition[] {
