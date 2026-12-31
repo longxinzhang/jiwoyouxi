@@ -21,6 +21,7 @@ import { BambooLift } from './rules/BambooLift';
 import { MeadowRun } from './rules/MeadowRun';
 import { FruitRain } from './rules/FruitRain';
 import { SproutSnake } from './rules/SproutSnake';
+import { ArcheryBay } from './rules/ArcheryBay';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -46,6 +47,7 @@ export function createPlay(id: string): Play {
     case 'meadowRun': return new MeadowRun();
     case 'fruitRain': return new FruitRain();
     case 'sproutSnake': return new SproutSnake();
+    case 'archeryBay': return new ArcheryBay();
     default: throw new Error('Unknown game ' + id);
   }
 }
