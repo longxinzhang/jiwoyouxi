@@ -28,6 +28,7 @@ import { EchoBeat } from './rules/EchoBeat';
 import { QuickCount } from './rules/QuickCount';
 import { InkMatch } from './rules/InkMatch';
 import { Sonar } from './rules/Sonar';
+import { PaintFlood } from './rules/PaintFlood';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -60,6 +61,7 @@ export function createPlay(id: string): Play {
     case 'quickCount': return new QuickCount();
     case 'inkMatch': return new InkMatch();
     case 'sonar': return new Sonar();
+    case 'paintFlood': return new PaintFlood();
     default: throw new Error('Unknown game ' + id);
   }
 }

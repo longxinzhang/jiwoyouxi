@@ -35,6 +35,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('quickCount', '舒尔特表', '轻玩', '找数', '从一数到二十五，看你有多快'),
   pocketModule('inkMatch', '彩墨快判', '轻玩', '辨色', '认准墨色和标记，别被文字迷惑'),
   pocketModule('sonar', '寻宝罗盘', '轻玩', '测距', '用距离提示推断宝箱的位置'),
+  pocketModule('paintFlood', '彩田漫灌', '轻玩', '染色', '从左上角开始，把整片田染成一色'),
 ];
 
 export function isPocketGame(id: string): boolean {
