@@ -27,6 +27,7 @@ import { Burrow } from './rules/Burrow';
 import { EchoBeat } from './rules/EchoBeat';
 import { QuickCount } from './rules/QuickCount';
 import { InkMatch } from './rules/InkMatch';
+import { Sonar } from './rules/Sonar';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -58,6 +59,7 @@ export function createPlay(id: string): Play {
     case 'echoBeat': return new EchoBeat();
     case 'quickCount': return new QuickCount();
     case 'inkMatch': return new InkMatch();
+    case 'sonar': return new Sonar();
     default: throw new Error('Unknown game ' + id);
   }
 }

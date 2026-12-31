@@ -37,6 +37,7 @@ const POCKET_MEDALS: string[][] = [
   ['echoBeat', '回声小鼓', '轻玩', '过耳不忘'],
   ['quickCount', '舒尔特表', '轻玩', '眼疾手快'],
   ['inkMatch', '彩墨快判', '轻玩', '慧眼识色'],
+  ['sonar', '寻宝罗盘', '轻玩', '发现宝藏'],
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((row: string[]) => row[0]);
 function collectionGroups(): AchievementGroupDefinition[] {
