@@ -67,6 +67,7 @@ const POCKET_MEDALS: PocketAward[] = [
   award('hikeBag', '远足背包', '准备出发', '轻装上阵', '首次提交就达到最高价值。'),
   award('orchardLink', '果园连线', '牵线果农', '连线巧手', '无须提示就连完所有水果。'),
   award('teaTray', '茶点收纳', '一盘茶点', '留有余地', '收好茶点，盘中最多暂留五枚。'),
+  award('quiltBlocks', '拼块清行', '织布能手', '双线齐收', '同一步消掉两条线并获胜。'),
 ];
 const POCKET_SOURCES: string[] = POCKET_MEDALS.map((m: PocketAward) => m.id);
 
