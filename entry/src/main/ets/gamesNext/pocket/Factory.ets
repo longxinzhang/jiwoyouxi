@@ -15,6 +15,7 @@ import { FenceDuel } from './rules/FenceDuel';
 import { FlipPond } from './rules/FlipPond';
 import { PegHill } from './rules/PegHill';
 import { TwigTake } from './rules/TwigTake';
+import { SeedSow } from './rules/SeedSow';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -34,6 +35,7 @@ export function createPlay(id: string): Play {
     case 'flipPond': return new FlipPond();
     case 'pegHill': return new PegHill();
     case 'twigTake': return new TwigTake();
+    case 'seedSow': return new SeedSow();
     default: throw new Error('Unknown game ' + id);
   }
 }
