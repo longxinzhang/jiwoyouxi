@@ -9,6 +9,7 @@ export const POCKET_MODULES: GameModule[] = [
   pocketModule('miniSudoku', '四季数独', '推理', '填数', '让行、列和小宫里的数字各不相同'),
   pocketModule('threadArt', '像素织画', '推理', '数织', '按边上的数字织出小图案'),
   pocketModule('tentGrove', '林间露营', '推理', '扎营', '给每棵树留一顶帐篷'),
+  pocketModule('floralCode', '花束配方', '推理', '推断', '用花店的反馈推断花材和顺序'),
 ];
 
 export function isPocketGame(id: string): boolean {
