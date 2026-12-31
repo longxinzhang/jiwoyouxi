@@ -49,6 +49,7 @@ import { TeaTray } from './rules/TeaTray';
 import { QuiltBlocks } from './rules/QuiltBlocks';
 import { KeyMaze } from './rules/KeyMaze';
 import { CatFence } from './rules/CatFence';
+import { PaperKite } from './rules/PaperKite';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -102,6 +103,7 @@ export function createPlay(id: string): Play {
     case 'quiltBlocks': return new QuiltBlocks();
     case 'keyMaze': return new KeyMaze();
     case 'catFence': return new CatFence();
+    case 'paperKite': return new PaperKite();
     default: throw new Error('Unknown game ' + id);
   }
 }
