@@ -38,6 +38,7 @@ import { MagicSquare } from './rules/MagicSquare';
 import { MatchEquation } from './rules/MatchEquation';
 import { MentalDash } from './rules/MentalDash';
 import { ChangeShop } from './rules/ChangeShop';
+import { PieSlice } from './rules/PieSlice';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -80,6 +81,7 @@ export function createPlay(id: string): Play {
     case 'matchEquation': return new MatchEquation();
     case 'mentalDash': return new MentalDash();
     case 'changeShop': return new ChangeShop();
+    case 'pieSlice': return new PieSlice();
     default: throw new Error('Unknown game ' + id);
   }
 }
