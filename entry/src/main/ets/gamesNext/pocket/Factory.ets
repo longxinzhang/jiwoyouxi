@@ -44,6 +44,7 @@ import { Biscuit } from './rules/Biscuit';
 import { DicePicnic } from './rules/DicePicnic';
 import { FrogSwap } from './rules/FrogSwap';
 import { HikeBag } from './rules/HikeBag';
+import { OrchardLink } from './rules/OrchardLink';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -92,6 +93,7 @@ export function createPlay(id: string): Play {
     case 'dicePicnic': return new DicePicnic();
     case 'frogSwap': return new FrogSwap();
     case 'hikeBag': return new HikeBag();
+    case 'orchardLink': return new OrchardLink();
     default: throw new Error('Unknown game ' + id);
   }
 }
