@@ -38,7 +38,12 @@ for(const w of [250,260,280,304,330,355,390,424,575,610,648,700,748,844,950,1000
           const mainBottom=box.y+box.padding+box.heading+box.gap+(box.summary?box.summary+box.gap:0)+48+box.gap+48;
           assert(mainBottom+44+box.gap+box.padding<=box.y+box.height);
           assert(mainBottom<=p.y+p.height-50);
-        }else assert(box.details>=80);
+        }else {
+          assert(box.details>=80);
+          const short=panelBounds(p,true,170),long=panelBounds(p,true,840);
+          assert(short.details<=170 && long.details<=405 && short.height<=long.height);
+          assert(long.y+long.height<=p.y+p.height);
+        }
         count++;
       }
     }

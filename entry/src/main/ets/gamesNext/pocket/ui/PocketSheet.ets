@@ -22,6 +22,8 @@ export struct PocketSheet {
   @Prop failure: boolean;
   @Prop temporary: boolean;
   @State private section: string = '';
+  @State private guideHeight: number = 210;
+  @State private medalsHeight: number = 238;
   command: (action: string) => void = () => {};
 
   aboutToAppear(): void {
@@ -29,7 +31,8 @@ export struct PocketSheet {
   }
 
   private box(): PanelBounds {
-    return panelBounds(this.pane, this.section.length > 0);
+    return panelBounds(this.pane, this.section.length > 0,
+      this.section === 'medals' ? this.medalsHeight : this.guideHeight);
   }
 
   private heading(): string {
@@ -93,7 +96,13 @@ export struct PocketSheet {
             Text(this.view.note).fontSize(14).fontColor(P.soft(this.dark)).width('100%')
           }
         }
-      }.width('100%').padding({ right: 3, bottom: 6 })
+      }.width('100%').padding({ right: 5, bottom: 4 })
+        .onAreaChange((_previous: Area, current: Area) => {
+          const measured = Math.ceil(Number(current.height));
+          if (measured < 1 || !Number.isFinite(measured)) return;
+          if (this.section === 'medals') this.medalsHeight = measured;
+          else if (this.section === 'guide') this.guideHeight = measured;
+        })
     }.width('100%').height(this.box().details).align(Alignment.Top).scrollBar(BarState.On).edgeEffect(EdgeEffect.None)
     YardButton({ label: this.mode === 'result' ? '返回结算' : '继续游戏', dark: this.dark, color: 'pine',
       press: () => { if (this.mode === 'result') this.section = ''; else this.command('continue'); } })
