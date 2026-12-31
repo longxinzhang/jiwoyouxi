@@ -3,6 +3,7 @@ import { MiniSudoku } from './rules/MiniSudoku';
 import { ThreadArt } from './rules/ThreadArt';
 import { TentGrove } from './rules/TentGrove';
 import { FloralCode } from './rules/FloralCode';
+import { CanalSpin } from './rules/CanalSpin';
 
 export function createPlay(id: string): Play {
   switch (id) {
@@ -10,6 +11,7 @@ export function createPlay(id: string): Play {
     case 'threadArt': return new ThreadArt();
     case 'tentGrove': return new TentGrove();
     case 'floralCode': return new FloralCode();
+    case 'canalSpin': return new CanalSpin();
     default: throw new Error('Unknown game ' + id);
   }
 }
