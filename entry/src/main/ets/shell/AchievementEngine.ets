@@ -140,6 +140,15 @@ export function normalizeAchievementState(state: AchievementState | undefined): 
       progresses.push(copyProgress(progress));
     });
   }
+  // A saved first-win badge proves one win. Old play counts include losses.
+  progresses.filter((p: AchievementProgress) => p.unlockedAt > 0 && p.achievementId.endsWith('.first'))
+    .forEach((p: AchievementProgress) => {
+      const trio = p.achievementId.slice(0, -6) + '.trio';
+      if (achievementDefinitionFor(trio)?.rule.type === 'sessionWins' &&
+        !progresses.some((q: AchievementProgress) => q.achievementId === trio)) {
+        progresses.push({ achievementId: trio, current: 1, unlockedAt: 0 });
+      }
+    });
   return {
     version: ACHIEVEMENT_STATE_VERSION,
     rulesVersion: normalizedCount(state.rulesVersion ?? 1),
@@ -219,6 +228,10 @@ function candidateForRule(
   if (rule.type === 'globalPlayedGamesAtLeast') {
     return event.type === 'sessionEnd' ? state.playedGameIds.filter((id: string) =>
       ACHIEVEMENT_ORIGINAL_GAME_IDS.includes(id)).length : undefined;
+  }
+  if (rule.type === 'sessionWins') {
+    if (event.type !== 'sessionEnd' || factValueFor(facts, 'won') !== 1) return undefined;
+    return (progressForState(state, definition.id)?.current ?? 0) + 1;
   }
   if (!eventTypeMatches(rule.eventType, event.type)) {
     return undefined;
@@ -365,6 +378,10 @@ export function applyAchievementEvent(
     return { state: state, disposition: 'ignored', newlyUnlocked: [] };
   }
 
+  // A retried result may have outlived the short event cache. Count at most one
+  // win per session, even if it is submitted under another event ID.
+  const replayed = event.type === 'sessionEnd' &&
+    (state.completedSessionIds ?? []).includes(event.gameId + ':' + event.sessionId);
   let nextState = nextStateForSessionEnd(state, event);
   const newlyUnlocked: AchievementUnlock[] = [];
   ACHIEVEMENT_DEFINITIONS.forEach((definition: AchievementDefinition) => {
@@ -374,6 +391,7 @@ export function applyAchievementEvent(
     if (definition.gameId !== 'global' && definition.gameId !== event.gameId) {
       return;
     }
+    if (replayed && definition.rule.type === 'sessionWins') return;
     const candidate = candidateForRule(definition, nextState, event, sanitizedFacts.facts);
     if (candidate === undefined) {
       return;
@@ -444,7 +462,7 @@ function stateViewTarget(definition: AchievementDefinition): number {
   if (!definition.enabled) {
     return 0;
   }
-  if (definition.rule.type === 'globalCompletedSessionsAtLeast' ||
+  if (definition.rule.type === 'sessionWins' || definition.rule.type === 'globalCompletedSessionsAtLeast' ||
     definition.rule.type === 'globalPlayedGamesAtLeast') {
     return definition.target;
   }

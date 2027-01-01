@@ -37,6 +37,10 @@ export interface AchievementFactCondition {
   value: number;
 }
 
+export interface AchievementWinCountRule {
+  type: 'sessionWins';
+}
+
 export interface AchievementDisabledRule {
   type: 'disabled';
 }
@@ -70,6 +74,7 @@ export interface AchievementEventAllFactsRule {
 
 export type AchievementRule =
   | AchievementDisabledRule
+  | AchievementWinCountRule
   | AchievementGlobalCompletedSessionsRule
   | AchievementGlobalPlayedGamesRule
   | AchievementEventObservedRule

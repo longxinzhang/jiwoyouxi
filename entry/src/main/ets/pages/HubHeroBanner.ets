@@ -18,10 +18,9 @@ export struct HubHeroBanner {
   @State private buttonPressed: boolean = false;
 
   build() {
-    if (this.textScale > 1.25) {
+    if (this.textScale > 1.25 || this.availableWidth < 268) {
       Column({ space: 12 }) {
-        Image($rawfile(this.isDarkMode ? 'app/home/home_illustration_dark.svg' : 'app/home/home_illustration_light.svg'))
-          .width(120).height(94).objectFit(ImageFit.Contain).accessibilityLevel('no')
+        this.Illustration(126, 134)
         Text('没网也能玩一窝').fontSize(22).fontWeight(FontWeight.Bold)
           .fontColor(this.isDarkMode ? '#FFF0D2' : '#634226').textAlign(TextAlign.Center)
         Text(this.gameTitle).fontSize(12).fontColor(this.secondaryColor()).textAlign(TextAlign.Center)
@@ -29,70 +28,82 @@ export struct HubHeroBanner {
       }.width('100%').padding(20).borderRadius(24)
       .backgroundColor(this.isDarkMode ? '#302C27' : '#FFF0D5')
       .border({ width: 1, color: this.isDarkMode ? '#584A36' : '#DFC197' })
-    } else if (this.spacious || this.compact) {
-      Row({ space: 20 }) {
-        Image($rawfile(this.isDarkMode ? 'app/home/home_illustration_dark.svg' : 'app/home/home_illustration_light.svg'))
-          .width(this.compact ? 104 : '34%')
-          .height(this.bannerHeight - 36)
-          .objectFit(ImageFit.Contain).borderRadius(18).clip(true)
-          .draggable(false).accessibilityLevel('no')
-        Column({ space: this.compact ? 5 : 10 }) {
-          Text('随时来一局').fontSize(11).fontColor(this.secondaryColor()).letterSpacing(2)
-          Text('没网也能玩一窝')
-            .fontSize(this.compact ? 21 : 28).fontWeight(FontWeight.Bold)
-            .fontColor(this.isDarkMode ? '#FFF0D2' : '#634226')
-          Text(this.gameTitle).fontSize(12).fontColor(this.secondaryColor())
-            .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-          this.StartButton()
-        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+    } else if (this.spacious || (this.compact && this.availableWidth >= 390)) {
+      Stack({ alignContent: Alignment.End }) {
+        if (this.availableWidth >= (this.compact ? 520 : 600)) {
+          Image($rawfile(this.isDarkMode ? 'app/home/home_corner_dark.svg' : 'app/home/home_corner_light.svg'))
+            .width(Math.min(this.availableWidth * .3, this.bannerHeight * 1.1)).height('100%')
+            .objectFit(ImageFit.Fill).draggable(false).hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
+        }
+        Row({ space: this.compact ? 16 : 20 }) {
+          this.Illustration(this.availableWidth * (this.compact ? .29 : .32), this.bannerHeight - (this.compact ? 12 : 20))
+          Column({ space: this.compact ? 5 : 10 }) {
+            Text('随时来一局').fontSize(11).fontColor(this.secondaryColor()).letterSpacing(2)
+            Text('没网也能玩一窝')
+              .fontSize(this.compact ? 21 : 28).fontWeight(FontWeight.Bold)
+              .maxLines(1).minFontSize(19).maxFontSize(this.compact ? 21 : 28)
+              .fontColor(this.isDarkMode ? '#FFF0D2' : '#634226')
+            Text(this.gameTitle).fontSize(12).fontColor(this.secondaryColor())
+              .maxLines(this.compact ? 1 : 2).textOverflow({ overflow: TextOverflow.Ellipsis })
+            this.StartButton()
+          }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        }
+        .width('100%').height('100%').padding({ left: 20, right: this.availableWidth >= 600 ? '18%' : 20 })
       }
-      .width('100%').height(this.bannerHeight).padding({ left: 24, right: 24 })
+      .width('100%').height(this.bannerHeight)
       .borderRadius(24).clip(true)
       .backgroundColor(this.isDarkMode ? '#302C27' : '#FFF0D5')
       .border({ width: 1, color: this.isDarkMode ? '#584A36' : '#DFC197' })
     } else {
-    Stack({ alignContent: Alignment.End }) {
-      Image($rawfile(this.isDarkMode ? 'app/home/home_poster_dark.svg' : 'app/home/home_poster_light.svg'))
-        .width('100%')
-        .height('100%')
-        .objectFit(ImageFit.Contain)
-        .draggable(false)
-        .hitTestBehavior(HitTestMode.None)
-        .accessibilityLevel('no')
-      Column({ space: 7 }) {
-        Text('随时来一局')
-          .fontSize(10)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(this.secondaryColor())
-          .letterSpacing(1)
-          .height(14)
-        Text('鸡窝游戏')
-          .fontSize(26)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(this.isDarkMode ? '#FFF0D2' : '#634226')
-          .height(34)
-          .maxLines(1)
-          .minFontSize(22)
-          .maxFontSize(26)
-        Text('没网也能玩一窝')
-          .fontSize(11)
-          .fontColor(this.secondaryColor())
-          .constraintSize({ minHeight: 18 })
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-        this.StartButton()
+      Stack({ alignContent: Alignment.End }) {
+        Image($rawfile(this.isDarkMode ? 'app/home/home_poster_dark.svg' : 'app/home/home_poster_light.svg'))
+          .width('100%')
+          .height('100%')
+          .objectFit(ImageFit.Contain)
+          .draggable(false)
+          .hitTestBehavior(HitTestMode.None)
+          .accessibilityLevel('no')
+        Column({ space: this.availableWidth < 320 ? 4 : 7 }) {
+          Text('随时来一局')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(this.secondaryColor())
+            .letterSpacing(1)
+            .height(14)
+          Text('鸡窝游戏')
+            .fontSize(26)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(this.isDarkMode ? '#FFF0D2' : '#634226')
+            .height(34)
+            .maxLines(1)
+            .minFontSize(21)
+            .maxFontSize(26)
+          Text('没网也能玩一窝')
+            .fontSize(11)
+            .fontColor(this.secondaryColor())
+            .constraintSize({ minHeight: 18 })
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          this.StartButton()
+        }
+        .width('50%')
+        .padding({ right: 18, top: this.availableWidth < 320 ? 12 : 6 })
+        .alignItems(HorizontalAlign.Start)
       }
-      .width('50%')
-      .padding({ right: 18 })
-      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      .aspectRatio(POSTER_ASPECT_RATIO)
+      .borderRadius(24)
+      .clip(true)
+      .backgroundColor(this.isDarkMode ? '#302C27' : '#FFF0D5')
+      .border({ width: 1, color: this.isDarkMode ? '#584A36' : '#DFC197' })
     }
-    .width('100%')
-    .aspectRatio(POSTER_ASPECT_RATIO)
-    .borderRadius(24)
-    .clip(true)
-    .backgroundColor(this.isDarkMode ? '#302C27' : '#FFF0D5')
-    .border({ width: 1, color: this.isDarkMode ? '#584A36' : '#DFC197' })
-    }
+  }
+
+  @Builder
+  Illustration(artWidth: number, artHeight: number) {
+    Image($rawfile(this.isDarkMode ? 'app/home/home_illustration_dark.svg' : 'app/home/home_illustration_light.svg'))
+      .width(artWidth).height(artHeight).objectFit(ImageFit.Contain)
+      .draggable(false).hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
   }
 
   @Builder

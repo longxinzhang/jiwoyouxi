@@ -242,8 +242,9 @@ await test('real moves → save → Index → wall unlock all three medals; only
  assert.equal(durable.completedSessionCount,1);assert.ok(unlocked('global.first_settlement'));assert.ok(e.next());await p.flush();
  for(let i=0;i<e.puzzle.solution.length;i++){assert.ok(e.submit(e.puzzle.solution[i].cells));await p.flush();assert.equal(unlocked('tenGarden.collector'),i>=9);}
  assert.deepEqual(s.records,[1,2]);assert.equal(durable.completedSessionCount,2);
- const groups=plain(api.achievementGroupsForState(durable,'all'));assert.equal(groups.at(-1).definition.id,'tenGarden');
- assert.equal(groups.at(-1).items.length,3);assert.ok(groups.at(-1).items.every(i=>i.status==='unlocked'));
+ const groups=plain(api.achievementGroupsForState(durable,'all'));const ten=groups.filter(g=>g.definition.id==='tenGarden');
+ assert.equal(ten.length,1);
+ assert.equal(ten[0].items.length,3);assert.ok(ten[0].items.every(i=>i.status==='unlocked'));
  assert.deepEqual(plain(api.achievementRegistryIssues()),[]);
  for(const d of api.ACHIEVEMENT_DEFINITIONS.filter(d=>d.gameId==='tenGarden'))assert.ok(existsSync(new URL('entry/src/main/resources/rawfile/'+d.badgeAssetPath,root)));
 });
@@ -282,11 +283,12 @@ await test('ten clears count globally, original-six condition remains stable, an
  assert.equal(durable.completedSessionCount,10);assert.ok(unlocked('global.complete_ten_sessions'));assert.equal(unlocked('global.play_six_games'),false);
  await g.reportAchievementEvent(api.favoriteAchievementEventForSnapshot(['tenGarden','starPop','memoryPairs'],Date.now()));assert.ok(unlocked('global.favorite_three'));
  const hub=main('pages/HubPage.ets'),order=hub.match(/const HOME_GAME_ORDER: string\[\] = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(s=>s.slice(1,-1));
- assert.deepEqual(order,['suikaNext','minesweeperNext','tetrisNext','chicken2048Next','freecellNext','rpsBattleNext','tangram','bloomLines','memoryPairs','starPop','tenGarden']);
+ assert.deepEqual(order,['suikaNext','minesweeperNext','tetrisNext','chicken2048Next','freecellNext','rpsBattleNext','tangram','bloomLines','memoryPairs','starPop','tenGarden','oddYard']);
  const registry=vm.runInNewContext(compile(main('shell/GameRegistry.ets'))+'\n({GAME_MODULES,gameLogoPath})',{});
- assert.equal(registry.GAME_MODULES.at(-1).id,'tenGarden');assert.equal(registry.gameLogoPath('tenGarden'),'gamesNext/tenGarden/scene/logo.svg');
+ const games=Array.from(registry.GAME_MODULES,m=>m.id);
+ assert.deepEqual(games.slice(games.indexOf('starPop'),games.indexOf('oddYard')+1),['starPop','tenGarden','oddYard']);assert.equal(registry.gameLogoPath('tenGarden'),'gamesNext/tenGarden/scene/logo.svg');
  const groups=plain(api.achievementGroupsForState(api.emptyAchievementState(),'all')).map(g=>g.definition.id);
- assert.deepEqual(groups.slice(-4),['bloomLines','memoryPairs','starPop','tenGarden']);assert.equal(groups[0],'global');
+ assert.deepEqual(groups.slice(groups.indexOf('bloomLines'),groups.indexOf('oddYard')+1),['bloomLines','memoryPairs','starPop','tenGarden','oddYard']);assert.equal(groups[0],'global');
 });
 const pageText=main('gamesNext/tenGarden/TenPage.ets');
 const pageNames=['boot','active','setSelection','tap','collectIfReady','touch','cancelGesture','collect','undo','hint','showHint','sync','cancelAnimation','animateBoard','advance','changeStage','present','closeDialog','confirmDialog','relayout','backgrounded','exitRequested','save','retrySave','saveAndExit','aboutToDisappear'];

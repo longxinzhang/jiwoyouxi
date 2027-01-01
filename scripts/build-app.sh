@@ -6,6 +6,8 @@ DEVECO_APP="${DEVECO_STUDIO_APP:-/Applications/DevEco-Studio.app}"
 NODE_HOME="${NODE_HOME:-$DEVECO_APP/Contents/tools/node}"
 HVIGORW="${HVIGORW:-$DEVECO_APP/Contents/tools/hvigor/bin/hvigorw}"
 
+# Hvigor's no-daemon launcher also invokes Node through PATH for native builds.
+export PATH="$NODE_HOME/bin:$PATH"
 export DEVECO_SDK_HOME="${DEVECO_SDK_HOME:-$DEVECO_APP/Contents/sdk}"
 export JAVA_HOME="${JAVA_HOME:-$DEVECO_APP/Contents/jbr/Contents/Home}"
 

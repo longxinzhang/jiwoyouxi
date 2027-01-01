@@ -29,3 +29,6 @@ reference-projects/
 docs/software-copyright-materials/
 docs/PDF转换避坑指南.md
 docs/软著*
+
+# Native game build cache
+/entry/.cxx/

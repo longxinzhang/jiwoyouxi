@@ -6,7 +6,7 @@ import { HubWindow } from '../design/HubWindow';
 import { achievementSummaryForState } from '../shell/AchievementEngine';
 import { AchievementState } from '../shell/AchievementModule';
 import { APPEARANCE_DARK, APPEARANCE_LIGHT, APPEARANCE_SYSTEM, CoopAppSnapshot, GameModule, GameRecord, isGameHidden } from '../shell/GameModule';
-import { GAME_MODULES, moduleById, gameLogoPath } from '../shell/GameRegistry';
+import { GAME_MODULES, moduleById, gameLogoPath, isPocketGame, isStudioGame } from '../shell/GameRegistry';
 import { AchievementWall } from './AchievementWall';
 import { HubGameCard } from './HubGameCard';
 import { HubHeroBanner } from './HubHeroBanner';
@@ -19,7 +19,7 @@ import { currentPlayStreak } from '../design/PlayActivity';
 
 const HOME_GAME_ORDER: string[] = [
   'suikaNext', 'minesweeperNext', 'tetrisNext', 'chicken2048Next', 'freecellNext', 'rpsBattleNext',
-  'tangram', 'bloomLines', 'memoryPairs', 'starPop', 'tenGarden'
+  'tangram', 'bloomLines', 'memoryPairs', 'starPop', 'tenGarden', 'oddYard'
 ];
 
 // Hide classic entry points on Home while retaining their routes, saves and favorites.
@@ -198,7 +198,16 @@ export struct HubPage {
           bannerHeight: this.layout.heroHeight, startGame: () => this.launchGame(this.heroGameId()) })
       }
       this.SectionTitle(false)
-      this.GameGrid(false)
+      this.GameFilters()
+      if (this.filtered().length > 0) {
+        this.GameGrid(false)
+      } else {
+        Column({ space: 8 }) {
+          Text('这次没找到，换个词试试').fontColor(this.mutedColor()).fontSize(14)
+          Button('查看全部游戏').height(44).backgroundColor(this.panelColor()).fontColor(this.activeColor())
+            .onClick(() => { this.session.query = ''; this.session.gameFilter = '全部'; })
+        }.width('100%').padding(18)
+      }
       HubStatsPanel({ playStreak: this.playStreak(), unlockedBadges: this.unlockedBadges(),
         stacked: this.layout.contentWidth < 280 * this.layout.textScale,
         badgeTotal: this.badgeTotal(), isDarkMode: this.isDarkMode(),
@@ -233,28 +242,124 @@ export struct HubPage {
     }.width('100%').alignItems(VerticalAlign.Center)
   }
 
+  private category(game: GameModule): string {
+    if (isStudioGame(game.id)) return '3D';
+    if (isPocketGame(game.id)) return game.tags[0];
+    switch (game.id) {
+      case 'tenGarden':
+      case 'chicken2048Next': return '数字';
+      case 'minesweeperNext': return '推理';
+      case 'freecellNext': return '棋桌';
+      case 'rpsBattleNext': return '策略';
+      case 'memoryPairs':
+      case 'oddYard': return '观察';
+      default: return '消除';
+    }
+  }
+
+  private categories(): string[] {
+    return ['全部','3D','数字','推理','巧移','棋桌','消除','街机','反应','观察','策略'];
+  }
+
+  private filtered(): GameModule[] {
+    const filter = this.session.gameFilter;
+    const query = this.session.query.trim().toLowerCase();
+    return this.homeModules().filter((game: GameModule) => {
+      if (filter !== '全部' && this.category(game) !== filter) return false;
+      if (!query) return true;
+      const data = game.title + ' ' + game.subtitle + ' ' + game.tags.join(' ') + ' ' + this.category(game);
+      return data.toLowerCase().includes(query);
+    });
+  }
+
+  @Builder
+  FilterRow(names: string[]) {
+    Row({ space: this.layout.contentWidth >= 480 ? 8 : 4 }) {
+      ForEach(names, (key: string) => {
+        Button({ type: ButtonType.Normal }) {
+          Text(key).fontSize(14).fontWeight(FontWeight.Medium).maxLines(1).maxFontSize(15).minFontSize(11)
+            .fontColor(this.session.gameFilter === key ? '#FFF7E4' : key === '3D' ? '#533518' : this.inkColor())
+        }.height(44).layoutWeight(1).padding(0).borderRadius(16)
+          .backgroundColor(this.session.gameFilter === key ? '#367154' : key === '3D' ? '#FFD079' : this.panelColor())
+          .accessibilityText(key + (this.session.gameFilter === key ? '，已选' : ''))
+          .onClick(() => { this.session.gameFilter = key; })
+      }, (key: string) => key)
+    }.width('100%')
+  }
+
+  @Builder
+  GameFilters() {
+    Column({ space: 5 }) {
+      if (this.session.searching) {
+        TextInput({ text: this.session.query, placeholder: '搜游戏名、玩法或关键词' })
+          .width('100%').height(46).fontSize(15).borderRadius(16).fontColor(this.inkColor())
+          .backgroundColor(this.panelColor()).placeholderColor(this.mutedColor())
+          .maxLength(28).cancelButton({ style: CancelButtonStyle.INPUT })
+          .onChange((value: string) => { this.session.query = value; })
+      }
+      if (this.layout.contentWidth < 286) {
+        this.FilterRow(this.categories().slice(0, 4))
+        this.FilterRow(this.categories().slice(4, 8))
+        this.FilterRow(this.categories().slice(8))
+      } else if (this.layout.contentWidth < 582 || this.layout.textScale > 1.25) {
+        this.FilterRow(this.categories().slice(0,6))
+        this.FilterRow(this.categories().slice(6))
+      } else {
+        this.FilterRow(this.categories())
+      }
+    }.width(Math.min(this.layout.contentWidth, 920))
+  }
+
   @Builder
   SectionTitle(favorites: boolean) {
     Row({ space: 12 }) {
       Text(favorites ? '我的收藏' : '精选游戏')
         .fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.inkColor()).layoutWeight(1)
-      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` : `${this.homeModules().length} 款随心玩`)
+      Text(favorites ? `${this.favoriteModules().length} 款常玩游戏` :
+        this.session.gameFilter === '全部' && !this.session.query ? `${this.homeModules().length} 款随心玩` :
+          `${this.filtered().length} / ${this.homeModules().length} 款`)
         .fontSize(11).fontColor(this.mutedColor()).maxLines(1)
-    }.width('100%').padding({ top: 6, bottom: 2 })
+      if (!favorites) {
+        Button(this.session.searching ? '收起' : '找游戏').height(44).fontSize(13).padding({left:12,right:12})
+          .backgroundColor(this.panelColor()).fontColor(this.activeColor())
+          .onClick(() => {
+            this.session.searching = !this.session.searching;
+            this.session.query = '';
+            if (this.session.searching) this.session.gameFilter = '全部';
+          })
+      }
+    }.width('100%').padding({ top: 2 })
+  }
+
+  private gridColumns(favorites: boolean): number {
+    const cols = this.layout.columns;
+    if (favorites || this.session.gameFilter === '全部' || cols < 3) return cols;
+    // Keep small categories balanced, especially when turning a tablet.
+    const count = this.filtered().length;
+    let n = this.layout.contentWidth >= 1112 * this.layout.textScale ? 6 : cols;
+    if (count <= n) return n;
+    while (n > 2 && count % n === 1) n--;
+    if (count === 6 && n < 6) n = 3;
+    return n;
+  }
+
+  private gridWidth(favorites: boolean): number {
+    const n = this.gridColumns(favorites);
+    return (this.layout.contentWidth - this.layout.gap * (n - 1)) / n;
   }
 
   @Builder
   GameGrid(favorites: boolean) {
     Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Start }) {
-      ForEach(favorites ? this.favoriteModules() : this.homeModules(), (game: GameModule, index: number) => {
+      ForEach(favorites ? this.favoriteModules() : this.filtered(), (game: GameModule, index: number) => {
         HubGameCard({ game: game, subtitle: this.homeTag(game.id),
           detail: favorites ? this.favoriteRecordText(game) : '', favorite: this.isFavorite(game.id),
-          dark: this.isDarkMode(), textScale: this.layout.textScale, cardWidth: this.layout.cardWidth,
+          dark: this.isDarkMode(), textScale: this.layout.textScale, cardWidth: this.gridWidth(favorites),
           launch: (id: string) => this.launchGame(id), toggleFavorite: (id: string) => this.changeFavorite(id) })
-          .width(this.layout.cardWidth)
-          .margin({ right: (index + 1) % this.layout.columns === 0 ? 0 : this.layout.gap,
+          .width(this.gridWidth(favorites))
+          .margin({ right: (index + 1) % this.gridColumns(favorites) === 0 ? 0 : this.layout.gap,
             bottom: this.layout.gap })
-      }, (game: GameModule) => game.id)
+      }, (game: GameModule) => game.id + (favorites ? 'fav' : this.session.gameFilter + this.session.query) + this.gridColumns(favorites))
     }.width('100%')
   }
 
@@ -415,6 +520,7 @@ export struct HubPage {
 
   private homeTag(gameId: string): string {
     if (gameId === 'starPop') return '星星小院';
+    if (gameId === 'oddYard') return '观察解谜';
     if (gameId === 'tenGarden') return '风向凑十';
     if (gameId === 'bloomLines') return '花窗连珠';
     if (gameId === 'memoryPairs') return '庭院寻双';

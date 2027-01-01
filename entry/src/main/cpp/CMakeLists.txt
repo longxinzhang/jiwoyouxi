@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.5)
+project(yard3d LANGUAGES CXX)
+add_library(yard3d SHARED Bridge.cpp Renderer.cpp Model.cpp)
+target_compile_features(yard3d PRIVATE cxx_std_17)
+target_compile_options(yard3d PRIVATE -O2 -fvisibility=hidden -Wall -Wextra)
+target_link_libraries(yard3d PRIVATE libace_napi.z.so libace_ndk.z.so libEGL.so libGLESv3.so libhilog_ndk.z.so)
